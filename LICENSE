@@ -1,0 +1,24 @@
+OpenPhotobook Dual Licensing
+============================
+
+This repository uses a dual-licensing structure to separate normative documentation
+from machine-readable schemas, sample data, and reference tooling:
+
+1. Specification & Documentation — CC BY 4.0
+   Applies to:
+   - README.md
+   - CONTRIBUTING.md
+   - CHANGELOG.md
+   - spec/**
+
+   Licensed under the Creative Commons Attribution 4.0 International Public License
+   (CC BY 4.0). See LICENSES/CC-BY-4.0.txt or https://creativecommons.org/licenses/by/4.0/.
+
+2. Schemas, Sample Packages & Reference Tooling — Apache-2.0
+   Applies to:
+   - schemas/**
+   - examples/**
+   - tools/**
+
+   Licensed under the Apache License, Version 2.0 (Apache-2.0).
+   See LICENSES/APACHE-2.0.txt or http://www.apache.org/licenses/LICENSE-2.0.
