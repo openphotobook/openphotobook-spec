@@ -37,6 +37,32 @@ def validate_manifest(data: Any) -> list[str]:
     if not isinstance(spec_version, str) or not SEMVER_RE.match(spec_version):
         errors.append("Field 'spec_version' must be a valid semantic version string.")
 
+    min_compat = data.get("min_compatible_spec_version")
+    if min_compat is not None and (not isinstance(min_compat, str) or not SEMVER_RE.match(min_compat)):
+        errors.append("Field 'min_compatible_spec_version' must be a valid semantic version string.")
+
+    prepress = data.get("prepress_profile")
+    if prepress is not None:
+        if not isinstance(prepress, dict):
+            errors.append("Field 'prepress_profile' must be an object.")
+        else:
+            for req in ("id", "name", "vendor"):
+                if not isinstance(prepress.get(req), str) or not prepress[req].strip():
+                    errors.append(f"prepress_profile.{req} must be a non-empty string.")
+            for ver_key in (
+                "schema_version",
+                "min_compatible_schema_version",
+                "print_spec_version",
+                "min_compatible_print_spec_version",
+            ):
+                if ver_key in prepress and (
+                    not isinstance(prepress[ver_key], str) or not SEMVER_RE.match(prepress[ver_key])
+                ):
+                    errors.append(f"prepress_profile.{ver_key} must be a valid semantic version string.")
+            icc_rel = prepress.get("icc_profile_rel_path")
+            if icc_rel is not None and (not isinstance(icc_rel, str) or not is_portable_relative_path(icc_rel)):
+                errors.append("prepress_profile.icc_profile_rel_path must be a portable relative POSIX path.")
+
     title = data.get("title")
     if not isinstance(title, str) or not title.strip():
         errors.append("Field 'title' must be a non-empty string.")
@@ -91,6 +117,12 @@ def validate_manifest(data: Any) -> list[str]:
                     val = layer[path_field]
                     if not isinstance(val, str) or not is_portable_relative_path(val):
                         errors.append(f"{l_prefix}.{path_field} must be a portable relative POSIX path.")
+            for nested_key in ("mask", "frame", "pattern_overlay"):
+                nested = layer.get(nested_key)
+                if isinstance(nested, dict) and "asset_path" in nested:
+                    val = nested["asset_path"]
+                    if not isinstance(val, str) or not is_portable_relative_path(val):
+                        errors.append(f"{l_prefix}.{nested_key}.asset_path must be a portable relative POSIX path.")
 
     extensions = data.get("extensions")
     if extensions is not None:

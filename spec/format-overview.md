@@ -32,25 +32,31 @@ my-photobook/
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.1.0-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.2.0-draft"`). |
+| `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
-| `product_type` | No | Optional print profile (`"photobook"`, `"calendar"`, `"booklet"`, `"card_deck"`, `"single_print"`), defaults to `"photobook"`. |
+| `product_type` | No | Optional print format (`"photobook"`, `"calendar"`, `"booklet"`, `"card_deck"`, `"single_print"`), defaults to `"photobook"`. |
 | `binding` | No | Optional binding type (`"hardcover"`, `"layflat"`, `"softcover"`, `"saddle_stitch"`, `"spiral"`, `"none"`). |
+| `tags` | No | Optional array of portable classification tags. |
+| `prepress_profile` | No | Separated print-shop prepress profile (`bleed_mm`, `safe_margin_mm`, `gutter_mm`, spine/paper-bulk, `color_space`, `icc_profile_name`, optional relative `icc_profile_rel_path`, `rendering_intent`, `pdf_standard`, `min_dpi`, `split_cover_inner`) with two-track versioning (`schema_version` + `min_compatible_schema_version` and `print_spec_version` + `min_compatible_print_spec_version`). |
 | `pages` | Yes | Ordered array of pages or spreads with dimensions, bleed, background, and layers. |
 | `flipbook` | No | Optional interactive web/offline flipbook settings (`enabled`, `allow_download`, `allow_print`). |
 | `extensions` | No | Namespaced object for vendor- or domain-specific metadata (e.g., `extensions.flipforge`). |
 
-## 5. Layers & Attribution Metadata
+## 5. Layers, Styling & Attribution Metadata
 
 Supported core layer types:
-- `image` — Raster or vector visual asset referenced via `asset_path`, optional crop viewport (`crop`), and optional license/attribution metadata (`license_id`, `requires_attribution`, `attribution_text`, `source_url`).
+- `image` — Raster or vector visual asset referenced via `asset_path`, optional crop viewport (`crop`), optional styling blocks (`mask`, `frame`, `edge_fade`, `pattern_overlay`), `tags`, and optional license/attribution metadata (`license_id`, `requires_attribution`, `attribution_text`, `source_url`).
 - `text` — Text frame with `text`, optional `font_family`, `font_size`, `color`, and `align`.
-- `shape` — Vector shape primitive (`rect`, `circle`, `line`, `polygon`).
+- `shape` — Vector shape primitive (`rect`, `circle`, `line`, `polygon`) with optional `pattern_overlay` and `frame`.
 - `audio` / `video` — Multimedia clip referenced via `asset_path` for interactive flipbooks (with optional static poster frame for print).
 - `hotspot` — Interactive region (`url`, `page_target`, `lightbox`, `media_trigger`) with optional percentage bounds.
 
-## 6. Extensibility & Compatibility
+## 6. Two-Track Versioning, Prepress Separation & Data Isolation
 
+- **Format vs. Prepress Separation:** Book/card trim dimensions remain in pages/product definitions, while print-shop production rules (`prepress_profile`) carry bleed, safe margins, gutter, spine/paper-bulk parameters, color space/ICC references, rendering intent, PDF/X standard, min-DPI, and split-cover rules.
+- **Two-Track Versioning:** Structure/interface changes (`spec_version` / `schema_version` + `min_compatible_*`) evolve independently of print-shop spec revisions (`print_spec_version` + `min_compatible_print_spec_version`).
+- **Strict Data Isolation:** Shipping addresses, billing/payment records, account PII, credentials, and local OS filesystem paths MUST NEVER appear in manifests or prepress profiles.
 - Unknown keys inside `extensions.<namespace>` MUST be preserved during round-trip conversions and ignored by readers that do not implement that namespace.
 - Core objects prohibit arbitrary undeclared top-level keys (`additionalProperties: false` in `openphotobook.schema.json`) to prevent typos and schema drift.

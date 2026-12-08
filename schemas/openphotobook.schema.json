@@ -20,6 +20,11 @@
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
     },
+    "min_compatible_spec_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+      "description": "Lowest reader spec_version capable of safely reading this manifest."
+    },
     "title": {
       "type": "string",
       "minLength": 1
@@ -59,6 +64,16 @@
         "none"
       ]
     },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prepress_profile": {
+      "$ref": "#/$defs/prepressProfile"
+    },
     "pages": {
       "type": "array",
       "minItems": 1,
@@ -81,6 +96,55 @@
       "type": "string",
       "minLength": 1,
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\.\\.)[^\\\\]+$"
+    },
+    "prepressProfile": {
+      "type": "object",
+      "required": ["id", "name", "vendor"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 2 },
+        "name": { "type": "string", "minLength": 1 },
+        "vendor": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "product_url": { "type": "string", "format": "uri" },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "min_compatible_schema_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "print_spec_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "min_compatible_print_spec_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "bleed_mm": { "type": "number", "minimum": 0, "default": 3.0 },
+        "cover_bleed_mm": { "type": "number", "minimum": 0, "default": 15.0 },
+        "safe_margin_mm": { "type": "number", "minimum": 0, "default": 10.0 },
+        "gutter_mm": { "type": "number", "minimum": 0, "default": 0.0 },
+        "paper_type": { "type": "string" },
+        "paper_gsm": { "type": "integer", "minimum": 40 },
+        "spine_base_mm": { "type": "number", "minimum": 0 },
+        "spine_mm_per_spread": { "type": "number", "minimum": 0 },
+        "paper_bulk_factor": { "type": "number", "exclusiveMinimum": 0, "default": 1.0 },
+        "spine_width_override_mm": { "type": ["number", "null"] },
+        "color_space": { "type": "string", "enum": ["sRGB", "CMYK", "RGB", "Grayscale"] },
+        "icc_profile_name": { "type": "string" },
+        "icc_profile_rel_path": { "$ref": "#/$defs/relativePath" },
+        "rendering_intent": {
+          "type": "string",
+          "enum": ["relative_colorimetric", "perceptual", "saturation", "absolute_colorimetric"]
+        },
+        "pdf_standard": { "type": "string", "enum": ["pdf_x4", "pdf_x1a", "pdf_1_7"] },
+        "target_dpi": { "type": "integer", "minimum": 72, "default": 300 },
+        "min_dpi": { "type": "integer", "minimum": 72, "default": 200 },
+        "split_cover_inner": { "type": "boolean", "default": false }
+      }
     },
     "attribution": {
       "type": "object",
@@ -257,6 +321,59 @@
         },
         "shape_kind": {
           "type": "string"
+        },
+        "mask": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string" },
+            "feather": { "type": "number", "minimum": 0 },
+            "invert": { "type": "boolean", "default": false },
+            "scale": { "type": "number", "exclusiveMinimum": 0, "default": 1.0 },
+            "offset_x": { "type": "number", "default": 0.0 },
+            "offset_y": { "type": "number", "default": 0.0 },
+            "asset_path": { "$ref": "#/$defs/relativePath" }
+          }
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preset_id": { "type": "string" },
+            "asset_path": { "$ref": "#/$defs/relativePath" },
+            "slice_mm": { "type": "number", "minimum": 0 },
+            "border_style": { "type": "string", "enum": ["solid", "dashed", "dotted", "double", "wavy", "jagged"] },
+            "border_width_mm": { "type": "number", "minimum": 0 },
+            "border_color": { "type": "string" },
+            "wavelength_mm": { "type": "number", "minimum": 0 },
+            "amplitude_mm": { "type": "number", "minimum": 0 }
+          }
+        },
+        "edge_fade": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target": { "type": "string", "enum": ["transparent", "white", "page_bg", "custom"] },
+            "color": { "type": "string" },
+            "angle_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+            "width_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "pattern_overlay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "asset_path": { "$ref": "#/$defs/relativePath" },
+            "asset_id": { "type": "string" },
+            "format": { "type": "string", "enum": ["svg", "png"] },
+            "scale_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "rotation_deg": { "type": "number" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
         },
         "action": {
           "type": "object",

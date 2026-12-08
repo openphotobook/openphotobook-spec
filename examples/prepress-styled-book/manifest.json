@@ -1,0 +1,95 @@
+{
+  "spec": "openphotobook",
+  "spec_version": "0.2.0-draft",
+  "min_compatible_spec_version": "0.1.0-draft",
+  "title": "Prepress & Styled Sample Photobook",
+  "language": "de-DE",
+  "unit": "mm",
+  "product_type": "photobook",
+  "binding": "hardcover",
+  "tags": ["travel", "prepress", "sample"],
+  "prepress_profile": {
+    "id": "generic-cmyk-pdfx4",
+    "name": "Standard Print Shop CMYK PDF/X-4",
+    "vendor": "Generic Print Shop",
+    "schema_version": "1.0.0",
+    "min_compatible_schema_version": "1.0.0",
+    "print_spec_version": "1.0.0",
+    "min_compatible_print_spec_version": "1.0.0",
+    "bleed_mm": 3.0,
+    "cover_bleed_mm": 15.0,
+    "safe_margin_mm": 10.0,
+    "gutter_mm": 8.0,
+    "paper_type": "digital_170g",
+    "paper_gsm": 170,
+    "spine_base_mm": 3.0,
+    "spine_mm_per_spread": 0.2,
+    "paper_bulk_factor": 1.0,
+    "color_space": "CMYK",
+    "icc_profile_name": "ISOcoated_v2_300_eci.icc",
+    "icc_profile_rel_path": "assets/icc/ISOcoated_v2_300_eci.icc",
+    "rendering_intent": "relative_colorimetric",
+    "pdf_standard": "pdf_x4",
+    "target_dpi": 300,
+    "min_dpi": 200,
+    "split_cover_inner": true
+  },
+  "pages": [
+    {
+      "id": "spread-001",
+      "index": 0,
+      "kind": "spread",
+      "width": 560,
+      "height": 210,
+      "bleed": 3,
+      "background": {
+        "color": "#FAF8F5"
+      },
+      "layers": [
+        {
+          "id": "layer-photo-01",
+          "type": "image",
+          "x": 20,
+          "y": 20,
+          "width": 240,
+          "height": 170,
+          "asset_path": "assets/photos/sample-landscape.jpg",
+          "mask": {
+            "kind": "arch",
+            "feather": 12,
+            "invert": false,
+            "scale": 1.0
+          },
+          "frame": {
+            "preset_id": "classic_gold",
+            "border_style": "double",
+            "border_width_mm": 1.5,
+            "border_color": "#b45309"
+          },
+          "edge_fade": {
+            "target": "page_bg",
+            "angle_deg": 180,
+            "width_pct": 25
+          },
+          "tags": ["hero", "landscape"]
+        },
+        {
+          "id": "layer-shape-01",
+          "type": "shape",
+          "x": 300,
+          "y": 30,
+          "width": 220,
+          "height": 140,
+          "shape_kind": "rect",
+          "pattern_overlay": {
+            "asset_path": "assets/graphics/linen-tile.svg",
+            "format": "svg",
+            "scale_pct": 100,
+            "rotation_deg": 0,
+            "opacity": 0.4
+          }
+        }
+      ]
+    }
+  ]
+}
