@@ -1,60 +1,28 @@
-# OpenPhotobook Specification — Agent & Contributor Guidelines
+# OpenPhotobook: developer and agent rules
 
-This repository (`openphotobook/openphotobook-spec`) defines the open, portable exchange specification, JSON Schema, sample packages, and reference validation tooling for photobooks and interactive flipbooks.
+Scope: this repository defines the open, portable OpenPhotobook specification, schema, examples and reference tooling. FlipForge is a separate application and its release version and implementation are not this specification's contract.
 
-All AI agents and contributors working in this repository **must** follow these rules.
+## Read by task
 
----
+- Work orders: `docs/WORK_ORDER_SPEC.md`.
+- Architecture, portability and interoperability: `docs/ARCHITECTURE_STANDARDS.md` and `spec/interoperability.md`.
+- Schema, validator, examples or tests: `docs/CODING_GUIDELINES.md` and the affected files.
+- Setup, checks, release and contribution: `docs/SOFTWARE_DEVELOPMENT_GUIDE.md` and `CONTRIBUTING.md`.
 
-## 1. Repository Layout & Dual Licensing
+## Core rules
 
-Strict separation between prose specification and machine-readable artifacts:
+1. Keep the universal core minimal; vendor-specific or experimental data belongs in `extensions.<namespace>`. Preserve unknown extension namespaces in supported round trips, subject to safety validation.
+2. Use portable relative POSIX asset paths. Reject traversal and unsafe paths. Keep local absolute paths, secrets, proprietary internals and personal, order, address, payment and billing data out of the public format, schemas, examples and documentation.
+3. Preserve existing data; specify migrations and report representation loss. Specification and application versions are independent. Same version labels and local round trips do not prove cross-implementation compatibility; consult `spec/interoperability.md` for the known FlipForge divergence.
+4. Every schema change must be reflected in `spec/format-overview.md`, `examples/`, `tools/validate.py` and `CHANGELOG.md` in the same commit. Keep tests aligned. Document structural changes in the changelog; verify actual behavior and do not claim unestablished safeguards.
+5. Respect the existing dual licence: prose documentation and specification CC BY 4.0; schemas, examples and tooling Apache-2.0. Do not mix proprietary application code or product logic into this repository.
+6. Before committing, validate both example manifests and run `python -m unittest discover -s tests` as detailed in the development guide. Add relevant boundary and interoperability tests; report failures and unrun checks.
+7. Preserve unrelated work. Follow explicit user instructions on commits, merges, tags, publication and push. Before committing, verify repository hygiene and that the configured Git author email is the GitHub noreply address `28840367+Sonnenwerk@users.noreply.github.com`; do not commit secrets, temporary files or OS caches.
 
-* **Specification & Documentation (`CC BY 4.0`):**
-  * `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `AGENTS.md`, `spec/**`
-* **Schemas, Examples & Tooling (`Apache-2.0`):**
-  * `schemas/openphotobook.schema.json`, `examples/**`, `tools/**`
-* **License Texts:**
-  * `LICENSE`, `LICENSES/CC-BY-4.0.txt`, `LICENSES/APACHE-2.0.txt`
+Write concise English developer instructions. Inspect current source and applicable project instructions before changes; never infer that a proposed feature or control is implemented.
 
-Never mix proprietary application source code, internal UI state, or commercial product logic into this repository.
 
----
-
-## 2. Core Design Principles
-
-1. **Minimal, Interoperable Core:**
-   * Keep core manifest fields focused on universal photobook and flipbook concepts: project metadata, `spec` / `spec_version`, `product_type` / `binding`, pages/spreads, dimensions and bleed, core layers (`image`, `text`, `shape`, `audio`, `video`, `hotspot`), attribution metadata, and optional `flipbook` settings.
-   * Do **not** add vendor-specific flags or niche print-shop quirks as top-level properties.
-2. **Controlled Extensibility (`extensions`):**
-   * Place vendor-, studio-, or domain-specific metadata under `extensions.<namespace>` (e.g., `extensions.flipforge`).
-   * Converters and tools must preserve unknown `extensions` namespaces during round-trip transformations without failing.
-3. **Strict Portability & Privacy:**
-   * All asset references (`asset_path`, `poster_path`, `cover_path`, etc.) **must** be relative POSIX paths (e.g., `assets/photo-01.jpg`).
-   * **Never** commit or allow local OS drive paths (`C:\...`, `W:\...`, `/Users/...`), `../` path traversal, API keys, tokens, or personal user data in schemas, examples, or documentation.
-4. **Print & Digital Symmetry:**
-   * Support both physical print geometry (`mm` dimensions, `bleed`, `binding`) and interactive digital flipbook overlays (`pct` coordinates, audio/video/hotspot layers) cleanly without forcing print-only tools to implement web players (or vice versa).
-
----
-
-## 3. Versioning & Synchronization Rules
-
-* **Draft Lifecycle:** Versions remain `< 1.0.0` (starting at `v0.1.0-draft`) while evolving alongside FlipForge releases, until stabilizing at `v1.0.0`.
-* **Schema & Spec Alignment:** Any change to `schemas/openphotobook.schema.json` must be reflected in `spec/format-overview.md`, `examples/`, `tools/validate.py`, and `CHANGELOG.md` in the same commit.
-* **No Silent Breaking Changes:** Document every structural change clearly in `CHANGELOG.md` under the corresponding version heading.
-
----
-
-## 4. Quality Gates Before Every Commit
-
-Before committing or tagging changes in `W:\OpenPhotobook-spec`, run:
-
-1. **Validate all sample manifests:**
-   ```powershell
-   python tools/validate.py examples/minimal-book/manifest.json
-   ```
-2. **Verify portability & hygiene:**
-   * Confirm `git status -s` contains no temporary files, `.env` files, or OS caches.
-   * Confirm no local drive paths or private email addresses appear in tracked files or commit metadata.
-3. **Verify Git author email:**
-   * Ensure commits use the configured GitHub noreply address (`28840367+Sonnenwerk@users.noreply.github.com`) to avoid `GH007` push rejections.
+## Project skills & workflow (Codex, Antigravity & Superpowers)
+- **Plan & test:** `writing-plans` -> `test-driven-development`
+- **Spec validation gate:** `-spec-gate` (`.agents/skills/opb-spec-gate/SKILL.md`) before every commit
+- **Cross-repo sync with FlipForge:** `-flipforge-sync` (`.agents/skills/opb-flipforge-sync/SKILL.md`)
