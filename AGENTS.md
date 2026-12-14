@@ -1,6 +1,6 @@
 # OpenPhotobook: developer and agent rules
 
-Scope: this repository defines the open, portable OpenPhotobook specification, schema, examples and reference tooling. FlipForge is a separate application and its release version and implementation are not this specification's contract.
+Scope: this repository defines the open, portable OpenPhotobook specification, schema, examples and reference tooling. FlipForge is a separate application, the leading product and reference implementation for the OpenPhotobook contract. Its release version is independent, while portable book capabilities co-evolve with the specification.
 
 ## Read by task
 
@@ -11,7 +11,7 @@ Scope: this repository defines the open, portable OpenPhotobook specification, s
 
 ## Core rules
 
-1. Keep the universal core minimal; vendor-specific or experimental data belongs in `extensions.<namespace>`. Preserve unknown extension namespaces in supported round trips, subject to safety validation.
+1. Keep the universal core minimal but complete for interoperable book behavior. FlipForge is the leading product/reference implementation: every FlipForge feature that changes portable book content, structure, rights, or interactions must be assessed for a core representation and synchronized before or alongside its app implementation. Use `extensions.<namespace>` only for genuinely vendor-specific, experimental, or runtime-only data. Preserve unknown extension namespaces in supported round trips, subject to safety validation.
 2. Use portable relative POSIX asset paths. Reject traversal and unsafe paths. Keep local absolute paths, secrets, proprietary internals and personal, order, address, payment and billing data out of the public format, schemas, examples and documentation.
 3. Preserve existing data; specify migrations and report representation loss. Specification and application versions are independent. Same version labels and local round trips do not prove cross-implementation compatibility; consult `spec/interoperability.md` for the known FlipForge divergence.
 4. Every schema change must be reflected in `spec/format-overview.md`, `examples/`, `tools/validate.py` and `CHANGELOG.md` in the same commit. Keep tests aligned. Document structural changes in the changelog; verify actual behavior and do not claim unestablished safeguards.

@@ -2,6 +2,28 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## [0.4.0-draft] - 2026-12-14
+
+### Changed
+- Version the coordinated FlipForge-native core schema, examples, rights, and package-integrity contract as OpenPhotobook 0.4.0-draft.
+- Keep application runtime, account identities, local paths, and online interactions outside portable book content.
+
+## [Unreleased]
+
+### Changed
+- Replace the former page wrapper with FlipForge-native ordered spreads and layer geometry; align the OPB and vendored schema contracts.
+- Define Owner, Editor, Viewer, and scoped Guest roles, book-level permission semantics, and the deterministic SHA-256 package digest scope. Exclude signatures and publisher-authenticity claims.
+- Set the independent OPB draft version to 0.4.0. The prior private FlipForge JSON is rejected; no reader or migration path is provided.
+- Require JSON Schema validation; fail if the required dependency is unavailable.
+
+## [0.3.0-draft] - 2026-12-14
+
+### Added
+- Core `book`, `print_profile`, and `assets` fields for portable FlipForge reference behavior.
+- Core `rights` and `integrity` fields, including service-side role mapping and the package digest contract.
+- FlipForge-native spread/layer fields, core rights, and package integrity; this draft intentionally breaks the prior private project JSON.
+- Portable audio asset metadata (`audio_path`, duration, RMS, peak, and level status) so audio library facts survive manifest/package round trips.
+
 ## [0.2.0-draft] - 2026-12-08
 
 ### Added

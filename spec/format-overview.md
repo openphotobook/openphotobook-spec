@@ -1,8 +1,10 @@
-# OpenPhotobook Format Overview (`v0.1.0-draft`)
+# OpenPhotobook Format Overview (`v0.4.0-draft`)
 
 ## 1. Purpose & Scope
 
 **OpenPhotobook** defines a portable, self-contained exchange format for photobooks and interactive digital flipbooks. While primarily focused on photobooks (spreads, print dimensions, bleed, binding, and interactive flipbook overlays), optional `product_type` and `binding` metadata allow related print formats (such as calendars, booklets, card decks, and single prints) to reuse the same core model without bloating core parsers.
+
+FlipForge is the leading product and reference implementation for OpenPhotobook. Portable book capabilities developed in FlipForge drive coordinated evolution of this core specification before or alongside their implementation; genuinely application-specific UI/runtime data remains outside the portable core.
 
 ## 2. Package Structure & Portability
 
@@ -32,7 +34,7 @@ my-photobook/
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.2.0-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.4.0-draft"`). |
 | `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
@@ -40,23 +42,41 @@ my-photobook/
 | `binding` | No | Optional binding type (`"hardcover"`, `"layflat"`, `"softcover"`, `"saddle_stitch"`, `"spiral"`, `"none"`). |
 | `tags` | No | Optional array of portable classification tags. |
 | `prepress_profile` | No | Separated print-shop prepress profile (`bleed_mm`, `safe_margin_mm`, `gutter_mm`, spine/paper-bulk, `color_space`, `icc_profile_name`, optional relative `icc_profile_rel_path`, `rendering_intent`, `pdf_standard`, `min_dpi`, `split_cover_inner`) with two-track versioning (`schema_version` + `min_compatible_schema_version` and `print_spec_version` + `min_compatible_print_spec_version`). |
-| `pages` | Yes | Ordered array of pages or spreads with dimensions, bleed, background, and layers. |
+| `spreads` | Yes | Ordered array of FlipForge-compatible spreads, each with its native background and layer structure. |
+| `book` | No | Portable book identity and metadata such as stable ID, reading direction, page numbering, and book audio. `title` remains the root title. |
+| `print_profile` | No | Page dimensions and binding profile used by the authoring application; distinct from the optional print-shop `prepress_profile`. |
+| `assets` | No | Portable inventory of included media with package-relative paths and reusable metadata, including optional audio duration/RMS/peak measurements and level status. |
 | `flipbook` | No | Optional interactive web/offline flipbook settings (`enabled`, `allow_download`, `allow_print`). |
-| `extensions` | No | Namespaced object for vendor- or domain-specific metadata (e.g., `extensions.flipforge`). |
+| `rights` | No | Book-level visibility and permission declarations. Role semantics are defined by the spec; member identities, PINs, and service credentials remain server-side. |
+| `integrity` | No | SHA-256 digest and scope for deterministic package content verification. |
+| `extensions` | No | Namespaced data for genuinely vendor-specific or runtime-only features. Portable book behavior belongs in core. |
 
 ## 5. Layers, Styling & Attribution Metadata
 
 Supported core layer types:
-- `image` — Raster or vector visual asset referenced via `asset_path`, optional crop viewport (`crop`), optional styling blocks (`mask`, `frame`, `edge_fade`, `pattern_overlay`), `tags`, and optional license/attribution metadata (`license_id`, `requires_attribution`, `attribution_text`, `source_url`).
+- `image` — Raster or vector visual asset referenced via stable `asset_id` from the root `assets` inventory, optional crop viewport (`crop`), optional styling blocks (`mask`, `frame`, `edge_fade`, `pattern_overlay`), `tags`, and optional license/attribution metadata (`license_id`, `requires_attribution`, `attribution_text`, `source_url`).
 - `text` — Text frame with `text`, optional `font_family`, `font_size`, `color`, and `align`.
 - `shape` — Vector shape primitive (`rect`, `circle`, `line`, `polygon`) with optional `pattern_overlay` and `frame`.
-- `audio` / `video` — Multimedia clip referenced via `asset_path` for interactive flipbooks (with optional static poster frame for print).
+- `audio` / `video` — Multimedia clip referenced via stable `asset_id` from the root `assets` inventory for interactive flipbooks (with optional static poster frame for print).
 - `hotspot` — Interactive region (`url`, `page_target`, `lightbox`, `media_trigger`) with optional percentage bounds.
 
-## 6. Two-Track Versioning, Prepress Separation & Data Isolation
+## 6. Book Rights, Integrity & Data Isolation
 
-- **Format vs. Prepress Separation:** Book/card trim dimensions remain in pages/product definitions, while print-shop production rules (`prepress_profile`) carry bleed, safe margins, gutter, spine/paper-bulk parameters, color space/ICC references, rendering intent, PDF/X standard, min-DPI, and split-cover rules.
+OpenPhotobook v0.3 defines four roles: **Owner** (including administrator), **Editor** (including publisher), **Viewer**, and scoped **Guest**. Owner manages membership, visibility, access codes, and book lifecycle. Editor edits content/assets, exports the editable OPB, and publishes revisions, but cannot change member roles or transfer ownership. Viewer reads the complete book subject to the book-level policy. Guest receives only the scopes attached to its revocable link, such as view, comment, like, or upload. There is no separate Moderator role.
+
+Role assignments and service identities are not embedded in a portable OPB. The hosting service maps authenticated identities and scoped links to these core roles and enforces the ACL on every request. PIN values and credentials stay outside the package. Local authoring and print output do not require a sharing policy. Comments, likes, and other viewer activity are service records, not book content, and do not change the package digest.
+
+The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-v1\n" + JCS(manifest without the entire integrity object) + b"\n" + JCS(inventory)`, where JCS is RFC 8785. The inventory is an array sorted by case-sensitive Unicode code-point order of normalized relative path; each record contains `path`, byte `size`, and lowercase SHA-256 of that file. It includes every package file except the root manifest itself. ZIP timestamps, compression, ordering, and other container metadata are excluded. Rights declarations are included. A verifier can detect accidental or partial modification; because the embedded digest and rights are editable together, it does not prove publisher identity or prevent editing/copying. A separately trusted local or server revision digest is authoritative for update decisions. Digital signatures are not part of this version. See [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html).
+
+## 7. Two-Track Versioning, Prepress Separation & Data Isolation
+
+- **Format vs. Prepress Separation:** Book/card trim dimensions remain in `print_profile` and product definitions, while print-shop production rules (`prepress_profile`) carry bleed, safe margins, gutter, spine/paper-bulk parameters, color space/ICC references, rendering intent, PDF/X standard, min-DPI, and split-cover rules.
 - **Two-Track Versioning:** Structure/interface changes (`spec_version` / `schema_version` + `min_compatible_*`) evolve independently of print-shop spec revisions (`print_spec_version` + `min_compatible_print_spec_version`).
 - **Strict Data Isolation:** Shipping addresses, billing/payment records, account PII, credentials, and local OS filesystem paths MUST NEVER appear in manifests or prepress profiles.
 - Unknown keys inside `extensions.<namespace>` MUST be preserved during round-trip conversions and ignored by readers that do not implement that namespace.
+- Portable fields MUST NOT be moved into a vendor extension to avoid updating this specification. FlipForge is the leading product/reference implementation; shared behavior is coordinated into core before or alongside implementation.
 - Core objects prohibit arbitrary undeclared top-level keys (`additionalProperties: false` in `openphotobook.schema.json`) to prevent typos and schema drift.
+
+## FlipForge core alignment
+
+The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path.
