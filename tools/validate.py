@@ -67,7 +67,7 @@ def referenced_asset_paths(value: Any) -> set[str]:
     keys = {
         "path", "asset_path", "preview_path", "thumb_path", "cutout_path", "poster_path",
         "preview_loop_path", "source_video_path", "filmstrip_path", "audio_path", "derived_audio_path",
-        "cover_rel_path", "icc_profile_rel_path", "src", "strip_rel_path", "master_image_rel_path",
+        "cover_rel_path", "icc_profile_rel_path", "src", "strip_rel_path", "master_image_rel_path", "image_path",
         "mask_asset_url", "frame_asset_url",
     }
     found: set[str] = set()
@@ -93,7 +93,7 @@ def validate_manifest(data: Any) -> list[str]:
     if data.get("spec") != "openphotobook":
         errors.append("Field 'spec' must equal 'openphotobook'.")
 
-    if data.get("spec_version") == "0.4.0-draft":
+    if data.get("spec_version") == "0.5.0-draft":
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             errors.append("Field 'title' must be a non-empty string.")
         if "book" in data and (not isinstance(data["book"], dict) or not isinstance(data["book"].get("id"), str)):
@@ -164,6 +164,11 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(spread, dict):
             errors.append(f"{prefix} must be an object.")
             continue
+        if data.get("spec_version") == "0.5.0-draft":
+            editor_controls = {"auto_layout_enabled", "auto_layout_mode", "auto_layout_gap_mm", "auto_layout_margin_mm"}
+            present = sorted(editor_controls & set(spread))
+            if present:
+                errors.append(f"{prefix} contains editor-only auto-layout controls: {', '.join(present)}.")
         for req in ("id", "name", "layers"):
             if req not in spread:
                 errors.append(f"{prefix} missing required field '{req}'.")

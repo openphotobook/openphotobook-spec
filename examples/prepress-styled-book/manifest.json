@@ -1,7 +1,7 @@
 {
   "spec": "openphotobook",
-  "spec_version": "0.4.0-draft",
-  "min_compatible_spec_version": "0.4.0-draft",
+  "spec_version": "0.5.0-draft",
+  "min_compatible_spec_version": "0.5.0-draft",
   "title": "Prepress & Styled Sample Photobook",
   "language": "de-DE",
   "unit": "mm",
@@ -11,6 +11,33 @@
     "prepress",
     "sample"
   ],
+  "book": {
+    "id": "sample-styled-book",
+    "design_style": {
+      "name": "Quiet travel",
+      "heading_font": "Georgia",
+      "body_font": "Segoe UI",
+      "text_color": "#1e293b",
+      "accent_color": "#4f46e5",
+      "page_bg_color": "#ffffff",
+      "photo_border_width_mm": 0,
+      "photo_border_color": "#ffffff",
+      "photo_corner_radius_mm": 0,
+      "photo_shadow_enabled": false
+    },
+    "spine_panorama": {
+      "image_path": "assets/spine-panorama.jpg",
+      "spine_width_mm": 15,
+      "x_start_mm": 4,
+      "height_alignment": "bottom",
+      "image_width_px": 2400,
+      "book_height_mm": 210,
+      "bleed_mm": 3,
+      "image_height_px": 1800,
+      "scale_mm_per_px": 0.1167,
+      "y_offset_mm": 1.5
+    }
+  },
   "prepress_profile": {
     "id": "generic-cmyk-pdfx4",
     "name": "Standard Print Shop CMYK PDF/X-4",
@@ -89,7 +116,10 @@
         }
       ],
       "name": "Spread 1",
-      "background_color": "#FAF8F5"
+      "background_color": "#FAF8F5",
+      "edge_fade_mode": "warm_cream",
+      "deckle_edge_enabled": true,
+      "deckle_edge_depth_mm": 4.5
     }
   ],
   "assets": [
@@ -97,7 +127,15 @@
       "id": "asset-01",
       "filename": "sample-landscape.jpg",
       "media_kind": "photo",
-      "path": "assets/photos/sample-landscape.jpg"
+      "path": "assets/photos/sample-landscape.jpg",
+      "palette": [
+        "#123456",
+        "#abcdef"
+      ],
+      "tags": [
+        "trip",
+        "summer"
+      ]
     }
   ],
   "print_profile": {
@@ -107,5 +145,15 @@
     "page_width_mm": 280,
     "page_height_mm": 210,
     "binding": "hardcover"
+  },
+  "extensions": {
+    "thirdparty": {
+      "future": {
+        "opaque": [
+          1,
+          "kept"
+        ]
+      }
+    }
   }
 }

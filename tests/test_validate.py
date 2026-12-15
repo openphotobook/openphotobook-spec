@@ -26,7 +26,8 @@ class ValidatorTests(unittest.TestCase):
         import jsonschema
         schema = json.loads((ROOT / 'schemas' / 'openphotobook.schema.json').read_text(encoding='utf-8'))
         data = json.loads(EXAMPLE.read_text(encoding='utf-8'))
-        data['spec_version'] = '0.4.0-draft'
+        data['spec_version'] = '0.5.0-draft'
+        data['min_compatible_spec_version'] = '0.5.0-draft'
         data['rights'] = {
             'visibility': 'unlisted',
             'access_code_required': True,
@@ -39,9 +40,99 @@ class ValidatorTests(unittest.TestCase):
             'digest': 'a' * 64,
         }
         jsonschema.validate(instance=data, schema=schema)
+
+    def test_v050_portable_style_and_printed_spine_are_core(self):
+        import jsonschema
+
+        schema = json.loads((ROOT / 'schemas' / 'openphotobook.schema.json').read_text(encoding='utf-8'))
+        data = json.loads(EXAMPLE.read_text(encoding='utf-8'))
+        data['spec_version'] = '0.5.0-draft'
+        data['min_compatible_spec_version'] = '0.5.0-draft'
+        data['book'] = {
+            'id': 'portable-book-01',
+            'design_style': {
+                'name': 'Quiet paper',
+                'heading_font': 'Georgia',
+                'body_font': 'Segoe UI',
+                'text_color': '#1e293b',
+                'accent_color': '#4f46e5',
+                'page_bg_color': '#ffffff',
+                'photo_border_width_mm': 0,
+                'photo_border_color': '#ffffff',
+                'photo_corner_radius_mm': 0,
+                'photo_shadow_enabled': False,
+            },
+            'spine_panorama': {
+                'image_path': 'assets/spine-panorama.jpg',
+                'image_width_px': 2400,
+                'image_height_px': 1800,
+                'book_height_mm': 210,
+                'scale_mm_per_px': 0.1167,
+                'y_offset_mm': 0,
+                'x_start_mm': 0,
+                'spine_width_mm': 15,
+                'bleed_mm': 3,
+                'height_alignment': 'bottom',
+            },
+        }
+        data['extensions'] = {'thirdparty': {'future': {'opaque': [1, 'kept']}}}
+        jsonschema.validate(instance=data, schema=schema)
+        asset_id = data['assets'][0]['id']
+        data['spreads'][0]['layers'][0]['asset_id'] = asset_id
+        self.assertEqual(data['assets'][0]['id'], data['spreads'][0]['layers'][0]['asset_id'])
+
+        invalid_path = copy.deepcopy(data)
+        invalid_path['book']['spine_panorama']['image_path'] = '../private/panorama.jpg'
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(instance=invalid_path, schema=schema)
+
+    def test_v050_styled_fixture_json_round_trip_preserves_portable_fields(self):
+        import json
+        from copy import deepcopy
+        from tools.validate import validate_manifest
+
+        path = ROOT / 'examples' / 'prepress-styled-book' / 'manifest.json'
+        manifest = json.loads(path.read_text(encoding='utf-8'))
+        before = deepcopy(manifest)
+        self.assertEqual(validate_manifest(manifest), [])
+
+        restored = json.loads(json.dumps(manifest, ensure_ascii=False))
+        self.assertEqual(restored, before)
+        self.assertEqual(restored['book']['design_style']['name'], 'Quiet travel')
+        self.assertEqual(restored['book']['spine_panorama']['image_path'], 'assets/spine-panorama.jpg')
+        self.assertEqual(restored['spreads'][0]['edge_fade_mode'], 'warm_cream')
+        self.assertTrue(restored['spreads'][0]['deckle_edge_enabled'])
+        self.assertEqual(restored['assets'][0]['tags'], ['trip', 'summer'])
+        self.assertEqual(restored['extensions']['thirdparty'], {'future': {'opaque': [1, 'kept']}})
+        self.assertEqual(validate_manifest(restored), [])
+
+    def test_v050_portable_appearance_defaults_are_stable(self):
+        import json
+
+        schema = json.loads((ROOT / 'schemas' / 'openphotobook.schema.json').read_text(encoding='utf-8'))
+        spread = schema['$defs']['spread']['properties']
+        style = schema['$defs']['designStyle']['properties']
+        assert spread['edge_fade_mode']['default'] == 'none'
+        assert spread['deckle_edge_enabled']['default'] is False
+        assert style['name']['default'] == 'Eigener Buch-Stil'
+        assert 'auto_layout_enabled' not in spread
+        assert 'design_style' in schema['properties']['book']['properties']
+        assert 'spine_panorama' in schema['properties']['book']['properties']
+
+    def test_v050_spread_does_not_standardize_generation_controls(self):
+        import jsonschema
+
+        schema = json.loads((ROOT / 'schemas' / 'openphotobook.schema.json').read_text(encoding='utf-8'))
+        data = json.loads(EXAMPLE.read_text(encoding='utf-8'))
+        data['spec_version'] = '0.5.0-draft'
+        data['spreads'][0]['auto_layout_enabled'] = True
+        data['spreads'][0]['auto_layout_mode'] = 'masonry'
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(instance=data, schema=schema)
     def test_package_integrity_detects_modified_content(self):
         data = json.loads(EXAMPLE.read_text(encoding='utf-8'))
-        data['spec_version'] = '0.4.0-draft'
+        data['spec_version'] = '0.5.0-draft'
+        data['min_compatible_spec_version'] = '0.5.0-draft'
         asset = b'portable sample content'
         example_image = b'example photo bytes'
         inventory = [
