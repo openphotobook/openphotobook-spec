@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.4.0-draft`)
+# OpenPhotobook Format Overview (`v0.5.0-draft`)
 
 ## 1. Purpose & Scope
 
@@ -34,7 +34,7 @@ my-photobook/
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.4.0-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.5.0-draft"`). |
 | `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
@@ -43,15 +43,23 @@ my-photobook/
 | `tags` | No | Optional array of portable classification tags. |
 | `prepress_profile` | No | Separated print-shop prepress profile (`bleed_mm`, `safe_margin_mm`, `gutter_mm`, spine/paper-bulk, `color_space`, `icc_profile_name`, optional relative `icc_profile_rel_path`, `rendering_intent`, `pdf_standard`, `min_dpi`, `split_cover_inner`) with two-track versioning (`schema_version` + `min_compatible_schema_version` and `print_spec_version` + `min_compatible_print_spec_version`). |
 | `spreads` | Yes | Ordered array of FlipForge-compatible spreads, each with its native background and layer structure. |
-| `book` | No | Portable book identity and metadata such as stable ID, reading direction, page numbering, and book audio. `title` remains the root title. |
+| `book` | No | Portable book identity and metadata such as stable ID, reading direction, page numbering, book audio, reusable `design_style` tokens, and an optional printed `spine_panorama`. `title` remains the root title. |
 | `print_profile` | No | Page dimensions and binding profile used by the authoring application; distinct from the optional print-shop `prepress_profile`. |
 | `assets` | No | Portable inventory of included media with package-relative paths and reusable metadata, including optional audio duration/RMS/peak measurements and level status. |
+
+Each `assets[].id` is a book-scoped reference key used by layer `asset_id` fields. It identifies that asset only within the manifest; readers must not interpret it as an account, owner or globally identifying user ID. Preserve the ID and all references during a round trip.
 | `flipbook` | No | Optional interactive web/offline flipbook settings (`enabled`, `allow_download`, `allow_print`). |
 | `rights` | No | Book-level visibility and permission declarations. Role semantics are defined by the spec; member identities, PINs, and service credentials remain server-side. |
 | `integrity` | No | SHA-256 digest and scope for deterministic package content verification. |
 | `extensions` | No | Namespaced data for genuinely vendor-specific or runtime-only features. Portable book behavior belongs in core. |
 
 ## 5. Layers, Styling & Attribution Metadata
+
+`book.design_style` carries portable reusable typography and appearance tokens. It is optional; when absent, readers use their documented local defaults. It does not replace rendered layer geometry or per-layer styling. Free-text prompts, manga generation presets, character sheets and prompt/reference IDs are editor/runtime data and are not exported by default. Spread auto-layout controls are also editor-only: export the resulting layer geometry so rendered appearance survives without the generation controls. Existing spread `edge_fade_*` and `deckle_edge_*` settings define portable appearance and default to no fade and no deckle edge.
+
+`book.spine_panorama` may point to a relative `image_path` and carries the physical scale, crop origin, book height, spine width, bleed and vertical alignment needed to render the printed spine. It stores the completed panorama image and current-book print placement, not local image IDs, hashes, source book titles or predecessor-chain editor state. The image is included in the package inventory. Readers can print the same current spine; continuing an editor-only multi-book chain is not guaranteed.
+
+Photo palette and tags are portable optional metadata (empty by default). Precise `geo` data is privacy-sensitive: an application must omit it unless the user explicitly chooses a portable purpose. FlipForge's default export omits it and reports the omission; an import may retain it locally.
 
 Supported core layer types:
 - `image` — Raster or vector visual asset referenced via stable `asset_id` from the root `assets` inventory, optional crop viewport (`crop`), optional styling blocks (`mask`, `frame`, `edge_fade`, `pattern_overlay`), `tags`, and optional license/attribution metadata (`license_id`, `requires_attribution`, `attribution_text`, `source_url`).
@@ -62,7 +70,7 @@ Supported core layer types:
 
 ## 6. Book Rights, Integrity & Data Isolation
 
-OpenPhotobook v0.3 defines four roles: **Owner** (including administrator), **Editor** (including publisher), **Viewer**, and scoped **Guest**. Owner manages membership, visibility, access codes, and book lifecycle. Editor edits content/assets, exports the editable OPB, and publishes revisions, but cannot change member roles or transfer ownership. Viewer reads the complete book subject to the book-level policy. Guest receives only the scopes attached to its revocable link, such as view, comment, like, or upload. There is no separate Moderator role.
+OpenPhotobook v0.4 defines four roles: **Owner** (including administrator), **Editor** (including publisher), **Viewer**, and scoped **Guest**. Owner manages membership, visibility, access codes, and book lifecycle. Editor edits content/assets, exports the editable OPB, and publishes revisions, but cannot change member roles or transfer ownership. Viewer reads the complete book subject to the book-level policy. Guest receives only the scopes attached to its revocable link, such as view, comment, like, or upload. There is no separate Moderator role.
 
 Role assignments and service identities are not embedded in a portable OPB. The hosting service maps authenticated identities and scoped links to these core roles and enforces the ACL on every request. PIN values and credentials stay outside the package. Local authoring and print output do not require a sharing policy. Comments, likes, and other viewer activity are service records, not book content, and do not change the package digest.
 
@@ -79,4 +87,4 @@ The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-
 
 ## FlipForge core alignment
 
-The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path.
+The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In v0.5.0-draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.

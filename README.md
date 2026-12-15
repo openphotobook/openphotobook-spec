@@ -1,10 +1,10 @@
-# OpenPhotobook Specification (`v0.4.0-draft`)
+# OpenPhotobook Specification (`v0.5.0-draft`)
 
 Open specification, JSON schema, sample packages, and reference tooling for portable photobooks and interactive flipbooks.
 
 ## Status & Versioning
 
-- **Current draft:** `v0.4.0-draft` (work in progress, subject to change prior to `v1.0.0`).
+- **Current draft:** `v0.5.0-draft` (work in progress, subject to change prior to `v1.0.0`).
 - **Versioning:** Specification and application versions are independent.
 
 ## Design Principles: Core Simplicity vs. Extensibility

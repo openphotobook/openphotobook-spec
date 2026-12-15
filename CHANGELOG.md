@@ -8,7 +8,15 @@ All notable changes to the OpenPhotobook specification, JSON schema, sample pack
 - Version the coordinated FlipForge-native core schema, examples, rights, and package-integrity contract as OpenPhotobook 0.4.0-draft.
 - Keep application runtime, account identities, local paths, and online interactions outside portable book content.
 
-## [Unreleased]
+## [0.5.0-draft] - 2026-12-15
+
+### Added
+- Core `book.design_style` tokens and a portable printed spine-panorama image placement.
+
+### Changed
+- Move editor-only auto-layout controls, free-text prompts, manga presets, character sheets, precise geolocation and spine-chain metadata out of the portable manifest by default. Preserve rendered layer geometry and the printed spine image; applications must make export omissions explicit.
+- Define asset IDs as book-scoped reference keys, not account or globally identifying IDs.
+- Bump the independently versioned schema and minimum compatible specification version to 0.5.0-draft.
 
 ### Changed
 - Replace the former page wrapper with FlipForge-native ordered spreads and layer geometry; align the OPB and vendored schema contracts.
