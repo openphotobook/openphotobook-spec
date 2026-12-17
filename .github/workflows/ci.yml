@@ -20,4 +20,5 @@ jobs:
       - run: python tools/validate.py examples/minimal-book/manifest.json
       - run: python tools/validate.py examples/prepress-styled-book/manifest.json
       - run: python -m unittest discover -s tests
+      - run: python tools/check_repository.py
       - run: python tools/build_site.py --output site-preview

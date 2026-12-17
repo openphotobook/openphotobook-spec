@@ -11,6 +11,6 @@ This repository contains the portable specification, schema, examples and refere
 
 ## Validation
 
-Install `requirements.txt`, then run both example validations and `python -m unittest discover -s tests`. Build the site with `python tools/build_site.py --output site-preview` using an empty output directory. Review CI results before merging.
+Install `requirements.txt`, then run both example validations, `python -m unittest discover -s tests` and `python tools/check_repository.py`. Build the site with `python tools/build_site.py --output site-preview` using an empty output directory. Review CI results before merging.
 
 Preserve the dual licences. Use the configured GitHub noreply address for commits. Do not publish, change visibility or deploy without authorization.
