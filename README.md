@@ -2,6 +2,8 @@
 
 Open specification, JSON schema, sample packages, and reference tooling for portable photobooks and interactive flipbooks.
 
+The [OpenPhotobook website](site/index.html) is available as a static site. See [deployment instructions](docs/website-deployment.md).
+
 ## Status & Versioning
 
 - **Current draft:** `v0.5.0-draft` (work in progress, subject to change prior to `v1.0.0`).
