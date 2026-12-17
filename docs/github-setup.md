@@ -4,7 +4,7 @@
 
 The repository is public. Dependency graph, Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting and CodeQL default setup for Python are enabled. The [initial CodeQL run](https://github.com/openphotobook/openphotobook-spec/actions/runs/50064428137) succeeded. GitHub Pages is configured to use GitHub Actions; deployment remains manual and requires the reviewed workflow on `main`.
 
-No branch ruleset or Code Quality setup has been enabled yet. Review the intended branch restrictions before activation. GitHub Code Quality can create an automated pull request for a coverage workflow and consume Actions minutes. Codex review requires a separate access decision.
+The [Protect main ruleset](https://github.com/openphotobook/openphotobook-spec/rules/29809053) is active on the default branch. It restricts deletion and force pushes, requires pull requests and requires the `validate` check from GitHub Actions on an up-to-date branch. Required approving reviews are set to zero and the bypass list is empty. GitHub Code Quality remains disabled because it is a paid product. Codex review requires a separate access decision.
 
 The FlipForge checkout used for the initial comparison has no configured GitHub remote. Verify the actual repository and revision before setting the comparison variables. No FlipForge repository access or credentials have been granted by this setup.
 
