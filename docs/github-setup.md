@@ -10,6 +10,10 @@ The FlipForge checkout used for the initial comparison has no configured GitHub 
 
 ## Validation and review
 
+CI measures Python line and branch coverage for `tools/`, including Python subprocesses launched by the tests. The report appears in the Actions log and job summary. Coverage is informational until a threshold is agreed. No external service or upload is required.
+
+To reproduce locally, install `requirements-dev.txt`, then run `python -m coverage run -m unittest discover -s tests`, `python -m coverage combine` and `python -m coverage report` from the repository root.
+
 Specification CI runs on pull requests and pushes to `main` once the workflow is merged. Require the `validate` job in the default branch ruleset after it has run successfully. Require pull requests and block force pushes and deletion. Set review requirements to fit the maintainer count.
 
 Codex Code Review can be enabled in the Codex GitHub settings when available. Review the access scope before granting it. Request a review with `@codex review`. Repository guidance in `AGENTS.md` describes the review priorities. Codex findings are advisory and deterministic CI remains required.
