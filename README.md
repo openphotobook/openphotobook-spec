@@ -37,6 +37,9 @@ python tools/validate.py examples/prepress-styled-book/manifest.json
 - **Specification & Documentation** (`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `spec/`): **CC BY 4.0** (`LICENSES/CC-BY-4.0.txt`).
 - **Schemas, Examples & Tools** (`schemas/`, `examples/`, `tools/`): **Apache-2.0** (`LICENSES/APACHE-2.0.txt`).
 
+## Support development
+
+OpenPhotobook is developed alongside FlipForge. If you would like to support FlipForge development, you can [buy FlipForge a coffee](https://buymeacoffee.com/flipforge). Support is voluntary and does not affect the open specification or its licensing.
 ## Contact
 
 - Maintainership & inquiries: `openphotobook@flipforge.de`
