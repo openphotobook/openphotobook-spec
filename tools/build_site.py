@@ -24,6 +24,28 @@ FILES = (
 STYLE = """body{font:16px/1.6 system-ui,sans-serif;max-width:70rem;margin:auto;padding:2rem;color:#17233a;background:#f7f8fb}a{color:#174bb8}a:focus-visible{outline:3px solid #174bb8}main,article{background:white;border:1px solid #d5dbe5;border-radius:12px;padding:1.5rem;margin:1rem 0}article{max-width:24rem}pre{overflow:auto}nav{display:flex;gap:1rem;flex-wrap:wrap}table{border-collapse:collapse}td,th{border:1px solid #d5dbe5;padding:.5rem}"""
 
 
+def approved_assets(root):
+    manifest = root / "assets/public-assets.json"
+    if manifest.is_symlink() or manifest.parent.is_symlink():
+        raise ValueError("Asset manifest must not be a symlink")
+    entries = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError("Public assets must be a list")
+    seen = set()
+    for name in entries:
+        if (not isinstance(name, str) or not re.fullmatch(
+                r"assets/(?:brand|social|website)/(?:[a-z0-9][a-z0-9._-]*/)*"
+                r"[a-z0-9][a-z0-9._-]*\.(?:svg|png|jpe?g|webp|gif)", name)):
+            raise ValueError(f"Invalid public asset path: {name!r}")
+        source = root / name
+        if (name in seen or not source.is_file() or source.is_symlink()
+                or any(parent.is_symlink() for parent in source.parents if parent != root and root in parent.parents)
+                or not source.resolve().is_relative_to(root.resolve())):
+            raise ValueError(f"Missing, duplicate or unsafe public asset: {name}")
+        seen.add(name)
+    return entries
+
+
 def document(title, body):
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
@@ -63,6 +85,7 @@ def build(output):
     if not match:
         raise ValueError("Current draft missing from README")
     version = match.group(1).removeprefix("v")
+    assets = approved_assets(ROOT)
     version_dir = output / f"v{version}"
     for name in FILES:
         target = version_dir / name
@@ -73,6 +96,10 @@ def build(output):
             content = content.replace('href="format-overview.md"', 'href="format-overview.html"')
             content = content.replace('href="interoperability.md"', 'href="interoperability.html"')
             target.with_suffix(".html").write_text(document(name, content), encoding="utf-8")
+    for name in assets:
+        for destination in (output / name, version_dir / name):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, destination)
     apps = json.loads((ROOT / "applications.json").read_text(encoding="utf-8"))
     (version_dir / "index.html").write_text(landing(version, "", apps), encoding="utf-8")
     (output / "index.html").write_text(landing(version, f"v{version}/", apps), encoding="utf-8")

@@ -20,6 +20,10 @@ The maintained [application directory](applications.json) contains the same info
 
 See [GitHub setup](docs/github-setup.md) for CI, cross-repository checks, Codex review and the optional Pages deployment.
 
+## Visual assets
+
+Store public-ready logos, social previews and website images in [assets/](assets/README.md). List reviewed images in `assets/public-assets.json` to include them in the Pages build.
+
 ## Community
 
 Discuss OpenPhotobook on the [OpenPhotobook Discord](https://discord.gg/UHc9YkBTYt). Use GitHub issues for reproducible bugs and specification proposals.
@@ -44,6 +48,7 @@ OpenPhotobook follows a strict separation between a **minimal, interoperable cor
 - `schemas/` — Machine-readable JSON Schema (`openphotobook.schema.json`).
 - `examples/` — Portable sample packages (`examples/minimal-book/`).
 - `tools/` — Reference manifest validator (`validate.py`); no converter is included.
+- `assets/` — Brand, social and website images with an explicit Pages publication list.
 - `LICENSES/` — Licence notices and links to canonical full texts (`CC-BY-4.0.txt` and `APACHE-2.0.txt`).
 
 ## Quick Validation

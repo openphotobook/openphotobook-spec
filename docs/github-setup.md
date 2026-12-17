@@ -30,6 +30,8 @@ Both agents read the shared `AGENTS.md` guidance and can run the same local comp
 
 ## Pages publication
 
+Public images live under `assets/brand/`, `assets/social/` and `assets/website/`. Add approved image paths to `assets/public-assets.json` to publish them at current and versioned URLs. See `assets/README.md` for review guidance. GitHub profile and social preview uploads remain separate.
+
 The Pages workflow builds a preview by default. The repository Pages source is configured as GitHub Actions. Protect the `github-pages` environment and run the workflow on `main` with `publish` enabled after reviewing the artifact. Verify access policy first. The workflow never changes visibility.
 
 The generated site contains only the allowlisted specification artifacts. Before introducing a new draft, preserve previously published version directories in the deployment artifact and verify old URLs. The current builder generates the current draft only. Roll back by redeploying the previous reviewed revision and verify the public URLs.
