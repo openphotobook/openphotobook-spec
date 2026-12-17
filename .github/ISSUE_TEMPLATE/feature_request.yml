@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a change to the portable format or reference tooling.
+title: "[Feature] "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Explain the portability or interoperability need.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Include a synthetic example when useful.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Core specification or schema
+        - Examples or documentation
+        - Reference tooling
+        - Extension or application integration
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility considerations
+      description: Describe defaults, migration or effects on existing readers if known.
