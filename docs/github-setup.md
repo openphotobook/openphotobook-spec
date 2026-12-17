@@ -1,10 +1,16 @@
 # GitHub setup
 
+## Current account limitations
+
+The repository is private. GitHub currently reports that rulesets will not be enforced on this organization’s private repositories without GitHub Team, and Pages requires an upgrade or a public repository. Keep visibility and billing unchanged until the maintainer decides. The workflow files can be reviewed and tested in the meantime.
+
+The FlipForge checkout used for the initial comparison has no configured GitHub remote. Verify the actual repository and revision before setting the comparison variables. No FlipForge repository access or credentials have been granted by this setup.
+
 ## Validation and review
 
 Specification CI runs on pull requests and pushes to `main`. Require the `validate` job in the default branch ruleset after it has run successfully. Require pull requests and block force pushes and deletion. Set review requirements to fit the maintainer count. Check available GitHub plan features before enabling protections.
 
-Codex Code Review can be enabled in the Codex GitHub settings when available. Request a review with `@codex review`. Repository guidance in `AGENTS.md` describes the review priorities. Codex findings are advisory and deterministic CI remains required.
+Codex Code Review can be enabled in the Codex GitHub settings when available. Review the access scope for this private repository before granting it. Request a review with `@codex review`. Repository guidance in `AGENTS.md` describes the review priorities. Codex findings are advisory and deterministic CI remains required.
 
 ## Cross-repository comparison
 
