@@ -2,6 +2,44 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## [0.4.0-draft] - 2026-12-14
+
+### Changed
+- Version the coordinated FlipForge-native core schema, examples, rights, and package-integrity contract as OpenPhotobook 0.4.0-draft.
+- Keep application runtime, account identities, local paths, and online interactions outside portable book content.
+
+## [0.5.0-draft] - 2026-12-15
+
+### Added
+- Core `book.design_style` tokens and a portable printed spine-panorama image placement.
+
+### Changed
+- Move editor-only auto-layout controls, free-text prompts, manga presets, character sheets, precise geolocation and spine-chain metadata out of the portable manifest by default. Preserve rendered layer geometry and the printed spine image; applications must make export omissions explicit.
+- Define asset IDs as book-scoped reference keys, not account or globally identifying IDs.
+- Bump the independently versioned schema and minimum compatible specification version to 0.5.0-draft.
+
+### Changed
+- Replace the former page wrapper with FlipForge-native ordered spreads and layer geometry; align the OPB and vendored schema contracts.
+- Define Owner, Editor, Viewer, and scoped Guest roles, book-level permission semantics, and the deterministic SHA-256 package digest scope. Exclude signatures and publisher-authenticity claims.
+- Set the independent OPB draft version to 0.4.0. The prior private FlipForge JSON is rejected; no reader or migration path is provided.
+- Require JSON Schema validation; fail if the required dependency is unavailable.
+
+## [0.3.0-draft] - 2026-12-14
+
+### Added
+- Core `book`, `print_profile`, and `assets` fields for portable FlipForge reference behavior.
+- Core `rights` and `integrity` fields, including service-side role mapping and the package digest contract.
+- FlipForge-native spread/layer fields, core rights, and package integrity; this draft intentionally breaks the prior private project JSON.
+- Portable audio asset metadata (`audio_path`, duration, RMS, peak, and level status) so audio library facts survive manifest/package round trips.
+
+## [0.2.0-draft] - 2026-12-08
+
+### Added
+- Separated optional `prepress_profile` definition (bleed, safe margin, gutter, spine/paper-bulk parameters, color space, ICC profile name & portable relative path, rendering intent, PDF/X standard, target/min DPI, split-cover rules) with two-track versioning (`schema_version`/`min_compatible_schema_version` and `print_spec_version`/`min_compatible_print_spec_version`).
+- Optional `min_compatible_spec_version` root compatibility marker and portable `tags` metadata.
+- Optional layer styling blocks: `mask`, `frame`, `edge_fade`, and `pattern_overlay`.
+- Sample manifest `examples/prepress-styled-book/manifest.json` and validator checks in `tools/validate.py`.
+
 ## [0.1.0-draft] - 2026-12-01
 
 ### Added

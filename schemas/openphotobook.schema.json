@@ -1,22 +1,217 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/openphotobook.schema.json",
+  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.5/openphotobook.schema.json",
   "title": "OpenPhotobook Project Manifest",
-  "description": "Core manifest schema for portable photobooks and interactive flipbooks (v0.1.0-draft).",
+  "description": "OpenPhotobook v0.5.0-draft core schema aligned with the FlipForge reference implementation.",
   "type": "object",
   "required": [
     "spec",
     "spec_version",
     "title",
-    "pages"
+    "spreads"
   ],
   "additionalProperties": false,
   "properties": {
+    "book": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "reading_direction": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr"
+        },
+        "gutter_color": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "show_page_numbers": {
+          "type": "boolean",
+          "default": false
+        },
+        "page_number_position": {
+          "type": "string",
+          "enum": [
+            "bottom_outer",
+            "bottom_center"
+          ],
+          "default": "bottom_outer"
+        },
+        "page_number_color": {
+          "type": "string",
+          "default": "#64748b"
+        },
+        "design_style": {
+          "$ref": "#/$defs/designStyle"
+        },
+        "spine_panorama": {
+          "$ref": "#/$defs/spinePanorama"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audio": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/audioAttachment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "print_profile": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "page_width_mm",
+        "page_height_mm"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string",
+          "default": ""
+        },
+        "category": {
+          "type": "string",
+          "default": "book"
+        },
+        "page_width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "page_height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bleed_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 3.0
+        },
+        "cover_bleed_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 15.0
+        },
+        "safe_margin_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 10.0
+        },
+        "binding": {
+          "type": "string",
+          "default": "layflat"
+        },
+        "paper_type": {
+          "type": "string",
+          "default": "layflat_photo"
+        },
+        "gutter_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.0
+        },
+        "spine_width_override_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        },
+        "target_dpi": {
+          "type": "integer",
+          "minimum": 72,
+          "default": 300
+        },
+        "split_cover_inner": {
+          "type": "boolean",
+          "default": false
+        },
+        "prepress_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "prepress_profile": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/prepressProfile"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "prepress_profile": {
+      "$ref": "#/$defs/prepressProfile"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assetRecord"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced object for genuinely vendor-specific or runtime-only data. Portable book behavior belongs in core.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "rights": {
+      "$ref": "#/$defs/rights"
+    },
+    "integrity": {
+      "$ref": "#/$defs/integrity"
+    },
     "spec": {
       "type": "string",
       "const": "openphotobook"
     },
     "spec_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "min_compatible_spec_version": {
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
     },
@@ -59,119 +254,670 @@
         "none"
       ]
     },
-    "pages": {
+    "tags": {
       "type": "array",
-      "minItems": 1,
       "items": {
-        "$ref": "#/$defs/page"
+        "type": "string",
+        "minLength": 1
       }
     },
     "flipbook": {
       "$ref": "#/$defs/flipbook"
     },
-    "extensions": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object"
+    "spreads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/spread"
       }
     }
   },
   "$defs": {
-    "relativePath": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\.\\.)[^\\\\]+$"
-    },
-    "attribution": {
+    "designStyle": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "license_id": {
+        "name": { "type": "string", "default": "Eigener Buch-Stil" },
+        "heading_font": { "type": "string", "default": "Georgia" },
+        "body_font": { "type": "string", "default": "Segoe UI" },
+        "text_color": { "type": "string", "default": "#1e293b" },
+        "accent_color": { "type": "string", "default": "#4f46e5" },
+        "page_bg_color": { "type": "string", "default": "#ffffff" },
+        "photo_border_width_mm": { "type": "number", "minimum": 0, "default": 0 },
+        "photo_border_color": { "type": "string", "default": "#ffffff" },
+        "photo_corner_radius_mm": { "type": "number", "minimum": 0, "default": 0 },
+        "photo_shadow_enabled": { "type": "boolean", "default": false }
+      }
+    },
+    "spinePanorama": {
+      "type": "object",
+      "required": ["image_path", "book_height_mm", "scale_mm_per_px", "spine_width_mm"],
+      "additionalProperties": false,
+      "properties": {
+        "image_path": { "$ref": "#/$defs/relativePath" },
+        "image_width_px": { "type": "integer", "minimum": 0, "default": 0 },
+        "image_height_px": { "type": "integer", "minimum": 0, "default": 0 },
+        "book_height_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "scale_mm_per_px": { "type": "number", "exclusiveMinimum": 0 },
+        "y_offset_mm": { "type": "number", "default": 0 },
+        "x_start_mm": { "type": "number", "default": 0 },
+        "spine_width_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "bleed_mm": { "type": "number", "minimum": 0, "default": 3 },
+        "height_alignment": { "type": "string", "enum": ["bottom", "top", "center"], "default": "bottom" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "description": "Book-level access policy declaration. Identity assignments, credentials, and PIN secrets are managed by the hosting service, not stored here.",
+      "additionalProperties": false,
+      "properties": {
+        "visibility": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "private",
+            "unlisted",
+            "public"
+          ]
         },
-        "requires_attribution": {
-          "type": "boolean"
-        },
-        "attribution_text": {
-          "type": "string"
-        },
-        "author": {
-          "type": "string"
-        },
-        "source_url": {
+        "role_model": {
           "type": "string",
-          "format": "uri"
+          "const": "opb-book-v1"
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "comments": {
+              "type": "boolean"
+            },
+            "likes": {
+              "type": "boolean"
+            },
+            "guest_uploads": {
+              "type": "boolean"
+            },
+            "editable_copy": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "comments",
+            "likes",
+            "guest_uploads",
+            "editable_copy"
+          ]
+        },
+        "access_code_required": {
+          "type": "boolean",
+          "description": "Whether the hosting service requires an access code; the code itself is never stored in OPB."
+        }
+      },
+      "required": [
+        "visibility",
+        "access_code_required",
+        "role_model",
+        "permissions"
+      ]
+    },
+    "integrity": {
+      "type": "object",
+      "description": "Tamper-evident package content digest. It does not authenticate a publisher or prevent editing a copied package.",
+      "required": [
+        "algorithm",
+        "scope",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "sha-256"
+        },
+        "scope": {
+          "type": "string",
+          "const": "opb-package-v1"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
-    "page": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!\\\\)(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$",
+      "description": "Portable POSIX relative path without drive letters, leading slashes, backslashes, URI schemes, or parent traversal."
+    },
+    "nullableRelativePath": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/relativePath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prepressProfile": {
       "type": "object",
       "required": [
         "id",
-        "index",
-        "width",
-        "height"
+        "name",
+        "vendor"
       ],
       "additionalProperties": false,
       "properties": {
         "id": {
           "type": "string",
+          "minLength": 2
+        },
+        "name": {
+          "type": "string",
           "minLength": 1
         },
-        "index": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "kind": {
+        "vendor": {
           "type": "string",
-          "enum": [
-            "cover",
-            "single",
-            "spread",
-            "back_cover"
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "product_url": {
+          "type": [
+            "string",
+            "null"
           ],
-          "default": "spread"
+          "format": "uri"
         },
-        "width": {
-          "type": "number",
-          "exclusiveMinimum": 0
+        "schema_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
         },
-        "height": {
-          "type": "number",
-          "exclusiveMinimum": 0
+        "min_compatible_schema_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
         },
-        "bleed": {
+        "print_spec_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "min_compatible_print_spec_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "bleed_mm": {
           "type": "number",
           "minimum": 0,
-          "default": 3
+          "default": 3.0
         },
-        "background": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "color": {
-              "type": "string"
-            },
-            "asset_path": {
+        "cover_bleed_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 15.0
+        },
+        "safe_margin_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 10.0
+        },
+        "gutter_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.0
+        },
+        "paper_type": {
+          "type": "string"
+        },
+        "paper_gsm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 40
+        },
+        "spine_base_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spine_mm_per_spread": {
+          "type": "number",
+          "minimum": 0
+        },
+        "paper_bulk_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0
+        },
+        "spine_width_override_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "color_space": {
+          "type": "string",
+          "enum": [
+            "sRGB",
+            "CMYK",
+            "RGB",
+            "Grayscale"
+          ]
+        },
+        "icc_profile_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "icc_profile_rel_path": {
+          "oneOf": [
+            {
               "$ref": "#/$defs/relativePath"
             },
-            "attribution": {
-              "$ref": "#/$defs/attribution"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
-        "layers": {
+        "rendering_intent": {
+          "type": "string",
+          "enum": [
+            "relative_colorimetric",
+            "perceptual",
+            "saturation",
+            "absolute_colorimetric"
+          ]
+        },
+        "pdf_standard": {
+          "type": "string",
+          "enum": [
+            "pdf_x4",
+            "pdf_x1a",
+            "pdf_1_7"
+          ]
+        },
+        "target_dpi": {
+          "type": "integer",
+          "minimum": 72,
+          "default": 300
+        },
+        "min_dpi": {
+          "type": "integer",
+          "minimum": 72,
+          "default": 200
+        },
+        "split_cover_inner": {
+          "type": "boolean",
+          "default": false
+        },
+        "compatible_categories": {
           "type": "array",
-          "default": [],
           "items": {
-            "$ref": "#/$defs/layer"
+            "type": "string",
+            "enum": [
+              "book",
+              "card_deck",
+              "pod_edition"
+            ]
           }
         },
-        "extensions": {
+        "compatible_bindings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "layflat",
+              "hardcover",
+              "softcover",
+              "spiral",
+              "saddle_stitch",
+              "card_single"
+            ]
+          }
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "builtin",
+            "vendor_json",
+            "project"
+          ]
+        }
+      }
+    },
+    "geoLocation": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "audioAttachment": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "audio_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "title": {
+          "type": "string",
+          "default": ""
+        },
+        "duration_sec": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.0
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        },
+        "waveform_peaks": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "embed_provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "embed_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "embed_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cover_rel_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        }
+      }
+    },
+    "gradientStop": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "position": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number"
+        }
+      }
+    },
+    "pageBackground": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "type": "string",
+          "default": "color"
+        },
+        "value": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "color_2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gradient_angle": {
+          "type": "number",
+          "default": 135.0
+        },
+        "gradient_type": {
+          "type": "string",
+          "default": "linear"
+        },
+        "gradient_stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gradientStop"
+          }
+        },
+        "texture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tile_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tile_format": {
+          "type": "string",
+          "default": "svg"
+        },
+        "tile_width_mm": {
+          "type": "number",
+          "default": 40.0
+        },
+        "tile_height_mm": {
+          "type": "number",
+          "default": 40.0
+        },
+        "rotation_deg": {
+          "type": "number",
+          "default": 0.0
+        },
+        "opacity": {
+          "type": "number",
+          "default": 0.85
+        },
+        "overlay_tint": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "overlay_opacity": {
+          "type": "number",
+          "default": 0.0
+        },
+        "seamless": {
+          "type": "boolean",
+          "default": true
+        },
+        "spread_mode": {
+          "type": "string",
+          "default": "full_spread"
+        },
+        "license_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires_attribution": {
+          "type": "boolean",
+          "default": false
+        },
+        "attribution_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pack_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "assetRecord": {
+      "type": "object",
+      "required": [
+        "id",
+        "filename",
+        "path"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_kind": {
+          "type": "string",
+          "enum": [
+            "photo",
+            "video",
+            "audio",
+            "other"
+          ],
+          "default": "photo"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "preview_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "thumb_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "cutout_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "width_px": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "audio_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "audio_duration_sec": { "type": ["number", "null"], "minimum": 0 },
+        "audio_rms_dbfs": { "type": ["number", "null"], "minimum": -200, "maximum": 0 },
+        "audio_peak_dbfs": { "type": ["number", "null"], "minimum": -200, "maximum": 0 },
+        "audio_level_status": { "type": ["string", "null"], "enum": ["ok", "too_quiet", "clipping", null] },
+        "taken_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_modified_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filename_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_favorite": {
+          "type": "boolean",
+          "default": false
+        },
+        "is_pinned": {
+          "type": "boolean",
+          "default": false
+        },
+        "derivatives": {
           "type": "object",
           "additionalProperties": {
-            "type": "object"
+            "$ref": "#/$defs/relativePath"
+          }
+        },
+        "geo": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/geoLocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "poster_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "preview_loop_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "source_video_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "filmstrip_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }
@@ -180,13 +926,9 @@
       "type": "object",
       "required": [
         "id",
-        "type",
-        "x",
-        "y",
-        "width",
-        "height"
+        "type"
       ],
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "id": {
           "type": "string",
@@ -194,13 +936,223 @@
         },
         "type": {
           "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "default": "Ebene"
+        },
+        "x_mm": {
+          "type": "number"
+        },
+        "y_mm": {
+          "type": "number"
+        },
+        "width_mm": {
+          "type": "number"
+        },
+        "height_mm": {
+          "type": "number"
+        },
+        "rotation": {
+          "type": "number",
+          "default": 0.0
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1.0
+        },
+        "locked": {
+          "type": "boolean",
+          "default": false
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "group_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "src": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "poster_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "preview_loop_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "source_video_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "audio_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "model_3d_path": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "mask_kind": {
+          "type": "string",
+          "default": "none"
+        },
+        "mask_feather": {
+          "type": "number",
+          "minimum": 0,
+          "default": 20.0
+        },
+        "mask_invert": {
+          "type": "boolean",
+          "default": false
+        },
+        "mask_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0
+        },
+        "mask_offset_x": {
+          "type": "number",
+          "default": 0.0
+        },
+        "mask_offset_y": {
+          "type": "number",
+          "default": 0.0
+        },
+        "mask_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_asset_url": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "edge_fade_target": {
+          "type": "string",
           "enum": [
-            "image",
-            "text",
-            "shape",
-            "audio",
-            "video",
-            "hotspot"
+            "transparent",
+            "white",
+            "page_bg",
+            "custom"
+          ],
+          "default": "transparent"
+        },
+        "edge_fade_color": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "edge_fade_angle_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "edge_fade_width_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "border_style": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted",
+            "double",
+            "wavy",
+            "jagged"
+          ],
+          "default": "solid"
+        },
+        "border_wavelength_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 8.0
+        },
+        "border_amplitude_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 2.0
+        },
+        "frame_preset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame_asset_url": {
+          "$ref": "#/$defs/nullableRelativePath"
+        },
+        "frame_slice_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.0
+        },
+        "fill_mode": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "gradient",
+            "pattern"
+          ],
+          "default": "solid"
+        },
+        "fill_pattern_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fill_pattern_format": {
+          "type": "string",
+          "enum": [
+            "svg",
+            "png"
+          ],
+          "default": "svg"
+        },
+        "fill_pattern_scale_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 100.0
+        },
+        "fill_pattern_rotation_deg": {
+          "type": "number",
+          "default": 0.0
+        },
+        "fill_pattern_opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.55
+        },
+        "click_audio": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/audioAttachment"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "x": {
@@ -217,21 +1169,8 @@
           "type": "number",
           "minimum": 0
         },
-        "rotation": {
-          "type": "number",
-          "default": 0
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "default": 1
-        },
         "asset_path": {
-          "$ref": "#/$defs/relativePath"
-        },
-        "poster_path": {
-          "$ref": "#/$defs/relativePath"
+          "$ref": "#/$defs/nullableRelativePath"
         },
         "text": {
           "type": "string"
@@ -260,62 +1199,190 @@
         },
         "action": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "enum": [
-                "url",
-                "page",
-                "lightbox",
-                "media"
-              ]
-            },
-            "target": {
-              "type": "string"
-            }
-          }
+          "additionalProperties": true
         },
         "pct_bounds": {
           "type": "object",
-          "required": [
-            "x_pct",
-            "y_pct",
-            "w_pct",
-            "h_pct"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "x_pct": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "y_pct": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "w_pct": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "h_pct": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 100
-            }
-          }
+          "additionalProperties": true
         },
         "attribution": {
           "$ref": "#/$defs/attribution"
         },
-        "extensions": {
+        "crop": {
           "type": "object",
-          "additionalProperties": {
-            "type": "object"
+          "additionalProperties": true
+        },
+        "mask": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "edge_fade": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "pattern_overlay": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
+        }
+      }
+    },
+    "spread": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "layers"
+      ],
+      "additionalProperties": true,
+      "not": {
+        "anyOf": [
+          { "required": ["auto_layout_enabled"] },
+          { "required": ["auto_layout_mode"] },
+          { "required": ["auto_layout_gap_mm"] },
+          { "required": ["auto_layout_margin_mm"] }
+        ]
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "is_cover": {
+          "type": "boolean",
+          "default": false
+        },
+        "background_color": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "background_kind": {
+          "type": "string",
+          "default": "solid"
+        },
+        "background_color_2": {
+          "type": "string",
+          "default": "#e2e8f0"
+        },
+        "background_gradient_angle": {
+          "type": "number",
+          "default": 135.0
+        },
+        "background_texture": {
+          "type": "string",
+          "default": "none"
+        },
+        "background": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pageBackground"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background_left": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pageBackground"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background_right": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pageBackground"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "margin_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "edge_fade_mode": {
+          "type": "string",
+          "default": "none"
+        },
+        "edge_fade_width_mm": {
+          "type": "number",
+          "default": 16.0
+        },
+        "edge_fade_opacity": {
+          "type": "number",
+          "default": 0.85
+        },
+        "deckle_edge_enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "deckle_edge_depth_mm": {
+          "type": "number",
+          "default": 4.5
+        },
+        "page_audio": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/audioAttachment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "license_id": {
+          "type": "string"
+        },
+        "requires_attribution": {
+          "type": "boolean"
+        },
+        "attribution_text": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
         }
       }
     },

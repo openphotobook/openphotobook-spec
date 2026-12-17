@@ -22,3 +22,6 @@ from machine-readable schemas, sample data, and reference tooling:
 
    Licensed under the Apache License, Version 2.0 (Apache-2.0).
    See LICENSES/APACHE-2.0.txt or http://www.apache.org/licenses/LICENSE-2.0.
+
+The reference tests and site build tooling are also licensed under Apache-2.0.
+The application directory and GitHub workflow configuration are licensed under Apache-2.0.
