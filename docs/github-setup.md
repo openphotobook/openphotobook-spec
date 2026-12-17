@@ -24,6 +24,10 @@ Set repository variables `OPB_FF_REPOSITORY` to the verified owner/repository an
 
 The comparison runs on demand and weekly on `main` once configured. It compares parsed schema JSON at the pinned FlipForge revision and at the current default branch. Update the SHA when reviewing a new integration. A default-branch mismatch may indicate work in progress. Shared import/export fixtures still need checks in FlipForge.
 
+### Codex and Antigravity
+
+Both agents read the shared `AGENTS.md` guidance and can run the same local comparison. Record the two revisions and actual validation results in the pull request. The GitHub workflow provides a reproducible check independent of the agent used. Codex review can be requested separately; Antigravity review is performed in its own session when needed. Neither review is automatically scheduled by this workflow.
+
 ## Pages publication
 
 The Pages workflow builds a preview by default. The repository Pages source is configured as GitHub Actions. Protect the `github-pages` environment and run the workflow on `main` with `publish` enabled after reviewing the artifact. Verify access policy first. The workflow never changes visibility.
