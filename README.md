@@ -4,6 +4,9 @@ MY UNDERSTANDING AND MOTIVATION
 
 Photobook tools and flipbook viewers today are largely trapped in silos. Major print platforms rely on proprietary project formats and vendor lock-in, while many flipbook tools only wrap flat, already-rendered pages without preserving layout structure, interactive elements, or source media intent. For me a well known fotobook software i used for decades had it´s flaws and shortcomings in age of AI and i wanted to make one myself. So i decided to give it a try. 
 
+<img width="640" height="360" alt="OpenPhotoBook-GitHub-social" src="https://github.com/user-attachments/assets/b0a9a9dc-d9d4-47dd-b5f8-06853d5a979f" />
+
+
 OpenPhotobook grew out of practical work on **FlipForge** ([www.flipforge.de](https://www.flipforge.de)), where keeping book projects portable, AI and at the same time local-first friendly, and usable for both print preparation and interactive flipbooks became a core requirement. 
 As a year-long participant in the field of opensource (started with fish disks on Amiga), the goal is to share that foundation as an open contract so other creators, developers, and print or media workflows do not have to start from scratch or stay locked into a single tool.
 Maybe one day this will be be a well know base for interchangealbe "fotobook universe" :-)
