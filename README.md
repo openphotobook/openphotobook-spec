@@ -1,3 +1,41 @@
+MY UNDERSTANDING AND MOTIVATION
+
+## Why OpenPhotobook
+
+Photobook tools and flipbook viewers today are largely trapped in silos. Major print platforms rely on proprietary project formats and vendor lock-in, while many flipbook tools only wrap flat, already-rendered pages without preserving layout structure, interactive elements, or source media intent. For me a well known fotobook software i used for decades had it´s flaws and shortcomings in age of AI and i wanted to make one myself. So i decided to give it a try. 
+
+OpenPhotobook grew out of practical work on **FlipForge** (`www.flipforge.de`), where keeping book projects portable, AI and at the same time local-first friendly, and usable for both print preparation and interactive flipbooks became a core requirement[cite: 5, 6, 7, 10]. 
+As a year-long participant in the field of opensource (started with fish disks on Amiga), the goal is to share that foundation as an open contract so other creators, developers, and print or media workflows do not have to start from scratch or stay locked into a single tool[cite: 5, 6, 17].
+Maybe one day this will be be a well know base for interchangealbe "fotobook universe" :-)
+
+### One Shared Media Structure, Many Different Tools
+
+OpenPhotobook is designed as a focused, media-aware structure for both static and dynamic books and publications—covering pages or spreads, layout layers, relative asset paths, print/prepress metadata, and interactive flipbook features[cite: 10, 12, 13]. Different tools can build on the same core in very different ways:
+
+<img width="2720" height="1530" alt="image" src="https://github.com/user-attachments/assets/b66489e1-c46f-4302-b65f-4f74a1b0de47" />
+
+
+- **Lean print interfaces:** A minimal editor with few buttons and a focused workflow can still produce a clean, portable book package.
+- **Specialized feature tools:** Another application can invest deeply in a specific capability (such as maps, genealogy, 3D/AR, manga layouts, or rich media) and keep specialized data cleanly structured via `extensions` (`extensions.<namespace>`)[cite: 10, 11].
+- **Dedicated online & offline viewers:** A viewer can focus purely on rendering spreads, media, or interactive hotspots without rebuilding a full layout editor[cite: 6, 10, 13].
+- **Rapid foundations for new ideas:** Builders exploring new book or media concepts get an immediate, structured baseline that other tools and workflows can read and build upon.
+
+Account credentials, order histories, and shipping/billing details stay strictly separate from OpenPhotobook packages (`ADR-025`)[cite: 11, 12, 13].
+
+---
+
+## How to Adopt & Contribute
+
+You do not need to rewrite an entire application at once to work with OpenPhotobook:
+
+1. **Inspect the spec, schema, and samples:** Start with `spec/format-overview.md`, `schemas/openphotobook.schema.json`, and the sample packages under `examples/`[cite: 10].
+2. **Validate manifests early:** Run `python tools/validate.py` against sample or exported `manifest.json` files to check schema compliance and path rules (`v0.5.0-draft` is an evolving draft ahead of `v1.0.0`)[cite: 10].
+3. **Map core fields first, isolate extensions:** Map shared book, page/spread, layer, and relative asset data into the core, and place vendor-specific or experimental state inside `extensions.<namespace>` while preserving unknown namespaces during round-trips[cite: 10, 12].
+4. **Keep packages portable and clean:** Use relative POSIX paths (`assets/...`), avoid local machine drive paths or secrets, and keep user/order/billing data out of the book manifest[cite: 11, 12, 13].
+5. **Share feedback & proposals:** Open GitHub issues for reproducible bugs or specification proposals, or join the discussion on the OpenPhotobook Discord (`openphotobook@flipforge.de` for maintainership inquiries).
+
+TECHNICAL PART
+
 # OpenPhotobook Specification (`v0.5.0-draft`)
 
 Open specification, JSON schema, sample packages, and reference tooling for portable photobooks and interactive flipbooks.
