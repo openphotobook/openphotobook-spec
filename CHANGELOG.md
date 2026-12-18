@@ -2,7 +2,7 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
-## Unreleased
+## [0.5.1-draft] - 2026-12-18
 
 ### Fixed
 - Accept nullable optional layer paths and validate nested frame and overlay asset paths.

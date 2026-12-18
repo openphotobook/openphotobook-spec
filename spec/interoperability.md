@@ -1,6 +1,6 @@
 # Interoperability status and format alignment
 
-Status: v0.5.0-draft core mapping implemented in both repositories on 2026-12-15. Compatibility remains a tested mapping for the recorded fixtures, not a general interoperability guarantee.
+Status: v0.5.1-draft core mapping implemented in both repositories on 2026-12-15. Compatibility remains a tested mapping for the recorded fixtures, not a general interoperability guarantee.
 
 ## Relationship and evolution direction
 
