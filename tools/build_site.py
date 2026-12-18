@@ -2,9 +2,13 @@
 
 import argparse
 import html
+import io
 import json
 import re
 import shutil
+import subprocess
+import tarfile
+import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -53,7 +57,7 @@ def document(title, body):
             f"<body><main>{body}</main></body></html>")
 
 
-def landing(version, prefix, apps):
+def landing(version, prefix, apps, support_button=True):
     cards = []
     for app in apps:
         url = urlparse(app["homepage"])
@@ -70,42 +74,79 @@ def landing(version, prefix, apps):
             f"<a href='{prefix}examples/minimal-book/manifest.json'>Minimal example</a>"
             f"<a href='{prefix}examples/prepress-styled-book/manifest.json'>Prepress example</a></nav>"
             "<h2>Applications using OpenPhotobook</h2>" + "".join(cards) +
-            f"<p><a href='https://discord.gg/UHc9YkBTYt'>OpenPhotobook Discord</a></p><h2>Support development</h2><p>Voluntary support goes to FlipForge. It does not change the specification or its licensing.</p><p><a href='https://buymeacoffee.com/flipforge'><img src='{prefix}assets/brand/bmc-button.svg' alt='Buy FlipForge a coffee' width='160' height='45'></a></p>"
+            "<p><a href='https://discord.gg/UHc9YkBTYt'>OpenPhotobook Discord</a></p>" +
+            (f"<h2>Support development</h2><p>Voluntary support goes to FlipForge. It does not change the specification or its licensing.</p><p><a href='https://buymeacoffee.com/flipforge'><img src='{prefix}assets/brand/bmc-button.svg' alt='Buy FlipForge a coffee' width='160' height='45'></a></p>" if support_button else "") +
             f"<p>Licences · <a href='{prefix}LICENSES/CC-BY-4.0.txt'>CC BY 4.0</a> · "
             f"<a href='{prefix}LICENSES/APACHE-2.0.txt'>Apache-2.0</a></p>")
     return document("OpenPhotobook", body)
 
 
-def build(output):
-    output = output.resolve()
-    if output == ROOT or (output.exists() and any(output.iterdir())):
-        raise ValueError("Output must be an empty directory outside the source root")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+def current_version(root):
+    readme = (root / "README.md").read_text(encoding="utf-8")
     match = re.search(r"Current draft:\*\* `([0-9A-Za-z.-]+)`", readme)
     if not match:
         raise ValueError("Current draft missing from README")
-    version = match.group(1).removeprefix("v")
-    assets = approved_assets(ROOT)
+    return match.group(1).removeprefix("v")
+
+
+def build(output, root=None):
+    root = ROOT if root is None else root
+    output = output.resolve()
+    if output == root.resolve() or (output.exists() and any(output.iterdir())):
+        raise ValueError("Output must be an empty directory outside the source root")
+    version = current_version(root)
+    assets = approved_assets(root)
     version_dir = output / f"v{version}"
     for name in FILES:
         target = version_dir / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, target)
+        shutil.copyfile(root / name, target)
         if name.startswith("spec/") and name.endswith(".md"):
-            content = markdown.markdown((ROOT / name).read_text(encoding="utf-8"), extensions=["tables", "fenced_code"])
+            content = markdown.markdown((root / name).read_text(encoding="utf-8"), extensions=["tables", "fenced_code"])
             content = content.replace('href="format-overview.md"', 'href="format-overview.html"')
             content = content.replace('href="interoperability.md"', 'href="interoperability.html"')
             target.with_suffix(".html").write_text(document(name, content), encoding="utf-8")
     for name in assets:
         for destination in (output / name, version_dir / name):
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, destination)
-    apps = json.loads((ROOT / "applications.json").read_text(encoding="utf-8"))
-    (version_dir / "index.html").write_text(landing(version, "", apps), encoding="utf-8")
-    (output / "index.html").write_text(landing(version, f"v{version}/", apps), encoding="utf-8")
+            shutil.copyfile(root / name, destination)
+    apps = json.loads((root / "applications.json").read_text(encoding="utf-8"))
+    support = "assets/brand/bmc-button.svg" in assets
+    (version_dir / "index.html").write_text(landing(version, "", apps, support), encoding="utf-8")
+    (output / "index.html").write_text(landing(version, f"v{version}/", apps, support), encoding="utf-8")
+
+
+def add_published_versions(output, root=None):
+    root = ROOT if root is None else root
+    versions = json.loads((root / "published-versions.json").read_text(encoding="utf-8"))
+    if (not isinstance(versions, list) or any(not isinstance(v, str) or not re.fullmatch(
+            r"v\d+\.\d+\.\d+(?:-draft(?:\.\d+)?)?", v) for v in versions)
+            or len(set(versions)) != len(versions)):
+        raise ValueError("Published versions must be unique version tags")
+    current = "v" + current_version(root)
+    for tag in versions:
+        ref = "refs/tags/" + tag
+        subprocess.run(["git", "merge-base", "--is-ancestor", ref, "HEAD"], cwd=root, check=True)
+        if tag == current:
+            continue
+        archive = subprocess.run(["git", "archive", "--format=tar", ref], cwd=root,
+                                 check=True, capture_output=True).stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            source, site = Path(tmp) / "source", Path(tmp) / "site"
+            source.mkdir()
+            with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+                files.extractall(source, filter="data")
+            if "v" + current_version(source) != tag:
+                raise ValueError(f"Version in tagged README does not match {tag}")
+            build(site, root=source)
+            shutil.copytree(site / tag, output / tag)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
-    build(parser.parse_args().output)
+    parser.add_argument("--include-history", action="store_true")
+    args = parser.parse_args()
+    build(args.output)
+    if args.include_history:
+        add_published_versions(args.output)
