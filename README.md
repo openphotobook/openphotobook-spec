@@ -112,3 +112,7 @@ python tools/validate.py examples/prepress-styled-book/manifest.json
 Validation checks the manifest schema and selected path rules. It does not check ZIP extraction, asset existence, rendering fidelity, rights or all sensitive data. Example manifests reference illustrative assets not supplied in this repository.
 
 **Interoperability:** The OPB and vendored FlipForge schemas now use the same spread-based core contract. FlipForge native in-memory alignment and complete cross-repository validation remain in progress. See [interoperability notes](spec/interoperability.md).
+
+## Support development
+
+OpenPhotobook is developed alongside FlipForge. Voluntary support goes to FlipForge through [Buy Me a Coffee](https://buymeacoffee.com/flipforge) and does not change the specification or its licensing.

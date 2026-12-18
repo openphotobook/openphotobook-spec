@@ -48,6 +48,7 @@ class SiteTests(unittest.TestCase):
             output = Path(tmp)
             page = (output / "index.html").read_text(encoding="utf-8")
             self.assertIn("FlipForge", page)
+            self.assertIn("https://buymeacoffee.com/flipforge", page)
             self.assertIn("https://www.flipforge.de", page)
             self.assertIn("https://discord.gg/UHc9YkBTYt", page)
             self.assertIn("v0.5.0-draft/", page)
