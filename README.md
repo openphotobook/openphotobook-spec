@@ -115,4 +115,6 @@ Validation checks the manifest schema and selected path rules. It does not check
 
 ## Support development
 
-OpenPhotobook is developed alongside FlipForge. Voluntary support goes to FlipForge through [Buy Me a Coffee](https://buymeacoffee.com/flipforge) and does not change the specification or its licensing.
+OpenPhotobook is developed alongside FlipForge. Voluntary support goes to FlipForge and does not change the specification or its licensing.
+
+[![Buy Me a Coffee for FlipForge](assets/brand/bmc-button.svg)](https://buymeacoffee.com/flipforge)

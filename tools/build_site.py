@@ -70,7 +70,7 @@ def landing(version, prefix, apps):
             f"<a href='{prefix}examples/minimal-book/manifest.json'>Minimal example</a>"
             f"<a href='{prefix}examples/prepress-styled-book/manifest.json'>Prepress example</a></nav>"
             "<h2>Applications using OpenPhotobook</h2>" + "".join(cards) +
-            "<p><a href='https://discord.gg/UHc9YkBTYt'>OpenPhotobook Discord</a></p><h2>Support development</h2><p>Voluntary support goes to FlipForge. It does not change the specification or its licensing.</p><p><a href='https://buymeacoffee.com/flipforge'>Buy FlipForge a coffee</a></p>"
+            f"<p><a href='https://discord.gg/UHc9YkBTYt'>OpenPhotobook Discord</a></p><h2>Support development</h2><p>Voluntary support goes to FlipForge. It does not change the specification or its licensing.</p><p><a href='https://buymeacoffee.com/flipforge'><img src='{prefix}assets/brand/bmc-button.svg' alt='Buy FlipForge a coffee' width='160' height='45'></a></p>"
             f"<p>Licences · <a href='{prefix}LICENSES/CC-BY-4.0.txt'>CC BY 4.0</a> · "
             f"<a href='{prefix}LICENSES/APACHE-2.0.txt'>Apache-2.0</a></p>")
     return document("OpenPhotobook", body)

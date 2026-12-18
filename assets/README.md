@@ -11,3 +11,5 @@ Add each approved image's repository-relative path to `public-assets.json`, for 
 Keep large design sources and private images outside this repository. Do not put credentials, personal photos or other private data in Git, even when they are unlisted.
 
 GitHub organization pictures and repository social previews require a separate upload in the corresponding GitHub settings.
+
+The Buy Me a Coffee button is the yellow SVG from the [BMAC Creator kit](https://studio.buymeacoffee.com/button-and-graphics). The mark belongs to Buy Me a Coffee.
