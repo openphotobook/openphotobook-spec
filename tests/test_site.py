@@ -55,3 +55,14 @@ class SiteTests(unittest.TestCase):
             self.assertTrue((output / "v0.5.0-draft/schemas/openphotobook.schema.json").is_file())
             self.assertTrue((output / "v0.5.0-draft/spec/format-overview.html").is_file())
             self.assertTrue((output / "v0.5.0-draft/examples/minimal-book/manifest.json").is_file())
+
+class BmacBrandTests(unittest.TestCase):
+    def test_published_support_link_uses_official_button(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, "tools/build_site.py", "--output", tmp], cwd=ROOT, check=True)
+            output = Path(tmp)
+            for base in (output, output / "v0.5.0-draft"):
+                page = (base / "index.html").read_text(encoding="utf-8")
+                self.assertIn("bmc-button.svg", page)
+                self.assertIn("https://buymeacoffee.com/flipforge", page)
+                self.assertIn("#ffdd00", (base / "assets/brand/bmc-button.svg").read_text(encoding="utf-8").lower())
