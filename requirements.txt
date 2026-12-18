@@ -1,2 +1,3 @@
-jsonschema>=4.18,<5
+jsonschema>=4.26.0,<5
 rfc8785>=0.1.4,<1
+Markdown>=3.11.4,<4
