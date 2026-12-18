@@ -82,7 +82,7 @@ The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-
 - **Two-Track Versioning:** Structure/interface changes (`spec_version` / `schema_version` + `min_compatible_*`) evolve independently of print-shop spec revisions (`print_spec_version` + `min_compatible_print_spec_version`).
 - **Strict Data Isolation:** Shipping addresses, billing/payment records, account PII, credentials, and local OS filesystem paths MUST NEVER appear in manifests or prepress profiles.
 - Unknown keys inside `extensions.<namespace>` MUST be preserved during round-trip conversions and ignored by readers that do not implement that namespace.
-- Portable fields MUST NOT be moved into a vendor extension to avoid updating this specification. FlipForge is the leading product/reference implementation; shared behavior is coordinated into core before or alongside implementation.
+- Portable fields MUST NOT be moved into a vendor extension to avoid updating this specification. FlipForge is the leading product/reference implementation; shared behavior is coordinated into core after the FlipForge implementation is tested.
 - Core objects prohibit arbitrary undeclared top-level keys (`additionalProperties: false` in `openphotobook.schema.json`) to prevent typos and schema drift.
 
 ## FlipForge core alignment

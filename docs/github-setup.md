@@ -6,7 +6,7 @@ The repository is public. Dependency graph, Dependabot alerts and security updat
 
 The [Protect main ruleset](https://github.com/openphotobook/openphotobook-spec/rules/29809053) is active on the default branch. It restricts deletion and force pushes, requires pull requests and requires the `validate` check from GitHub Actions on an up-to-date branch. Required approving reviews are set to zero and the bypass list is empty. GitHub Code Quality remains disabled because it is a paid product. Codex review requires a separate access decision.
 
-The FlipForge checkout used for the initial comparison has no configured GitHub remote. Verify the actual repository and revision before setting the comparison variables. No FlipForge repository access or credentials have been granted by this setup.
+FlipForge is private. The public specification repository does not require access to FlipForge or its credentials.
 
 ## Validation and review
 
@@ -20,13 +20,13 @@ Codex Code Review can be enabled in the Codex GitHub settings when available. Re
 
 ## Cross-repository comparison
 
-Set repository variables `OPB_FF_REPOSITORY` to the verified owner/repository and `OPB_FF_REF` to the full 40-character FlipForge commit SHA. For a private repository, configure `OPB_FF_READ_TOKEN` with read-only contents access limited to that repository. Do not expose it to pull request workflows.
+FlipForge leads portable book behavior. Until FlipForge 1.0, backward compatibility and migrations are optional.
 
-The comparison runs on demand and weekly on `main` once configured. It compares parsed schema JSON at the pinned FlipForge revision and at the current default branch. Update the SHA when reviewing a new integration. A default-branch mismatch may indicate work in progress. Shared import/export fixtures still need checks in FlipForge.
+The private FlipForge repository checks the pinned public OpenPhotobook schema, examples and validator in CI. A weekly read-only check reports new public OPB tags or schema drift. The public repository requires no private token. Update the reviewed OPB pin in FlipForge after synchronizing and publishing the specification.
 
 ### Codex and Antigravity
 
-Both agents read the shared `AGENTS.md` guidance and can run the same local comparison. Record the two revisions and actual validation results in the pull request. The GitHub workflow provides a reproducible check independent of the agent used. Codex review can be requested separately; Antigravity review is performed in its own session when needed. Neither review is automatically scheduled by this workflow.
+Both agents use AGENTS.md and the same local validators. Record the revisions and actual validation results when coordinating changes. Agent reviews remain optional and separate from deterministic CI.
 
 ## Pages publication
 

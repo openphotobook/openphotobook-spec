@@ -76,7 +76,7 @@ Discuss OpenPhotobook on the [OpenPhotobook Discord](https://discord.gg/UHc9YkBT
 
 ## Design Principles: Core Simplicity vs. Extensibility
 
-OpenPhotobook follows a strict separation between a **minimal, interoperable core** and **controlled extensions**. FlipForge is the leading product and reference implementation: features it introduces that change portable book content, structure, rights, or interactions are assessed for coordinated core standardization before or alongside their FlipForge implementation. Application-specific UI/runtime details remain outside the core.
+OpenPhotobook follows a strict separation between a **minimal, interoperable core** and **controlled extensions**. FlipForge is the leading product and reference implementation: features it introduces that change portable book content, structure, rights, or interactions are assessed for coordinated core standardization after their FlipForge implementation is tested. Application-specific UI/runtime details remain outside the core.
 
 - **Focused Core:** The core covers book metadata, version identifiers, ordered FlipForge-compatible spreads, print profiles, asset inventory, layers, rights, integrity, and portable relative asset paths.
 - **Controlled Extensions (`extensions`):** Genuinely vendor-specific, experimental, or runtime-only details (such as private studio state) live in `extensions` namespaces. Shared flipbook behavior does not belong in an extension merely because FlipForge introduced it.

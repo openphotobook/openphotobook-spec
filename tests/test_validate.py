@@ -172,4 +172,33 @@ class ValidatorTests(unittest.TestCase):
             missing_result = subprocess.run([sys.executable, str(TOOL), str(manifest)], capture_output=True, text=True)
             self.assertNotEqual(missing_result.returncode, 0, missing_result.stdout)
             self.assertIn('missing.jpg', missing_result.stderr)
-if __name__ == '__main__': unittest.main()
+
+
+class NullablePathTests(unittest.TestCase):
+    def test_optional_layer_paths_follow_nullable_schema(self):
+        from tools.validate import validate_manifest
+
+        data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        layer = data["spreads"][0]["layers"][0]
+        for field in ("src", "poster_path", "mask_asset_url", "frame_asset_url"):
+            layer[field] = None
+        self.assertEqual(validate_manifest(data), [])
+        layer["src"] = "../private.jpg"
+        self.assertTrue(any("src" in issue for issue in validate_manifest(data)))
+        layer.pop("src")
+        for group, field in (("frame", "asset_url"), ("pattern_overlay", "asset_path")):
+            layer[group] = {field: "../private.svg"}
+            self.assertTrue(any(f"{group}.{field}" in issue for issue in validate_manifest(data)))
+            layer.pop(group)
+
+
+class NestedAssetReferenceTests(unittest.TestCase):
+    def test_frame_asset_url_is_included_in_package_inventory(self):
+        from tools.validate import referenced_asset_paths
+
+        manifest = {"spreads": [{"layers": [{"frame": {"asset_url": "assets/frame.png"}}]}]}
+        self.assertIn("assets/frame.png", referenced_asset_paths(manifest))
+
+
+if __name__ == '__main__':
+    unittest.main()
