@@ -73,7 +73,12 @@ def referenced_asset_paths(value: Any) -> set[str]:
     found: set[str] = set()
     if isinstance(value, dict):
         for key, child in value.items():
-            if key == "derivatives" and isinstance(child, dict):
+            if key == "frame" and isinstance(child, dict):
+                asset_url = child.get("asset_url")
+                if isinstance(asset_url, str) and asset_url:
+                    found.add(asset_url)
+                found.update(referenced_asset_paths(child))
+            elif key == "derivatives" and isinstance(child, dict):
                 found.update(path for path in child.values() if isinstance(path, str) and path)
             elif key in keys and isinstance(child, str) and child:
                 found.add(child)
@@ -93,7 +98,7 @@ def validate_manifest(data: Any) -> list[str]:
     if data.get("spec") != "openphotobook":
         errors.append("Field 'spec' must equal 'openphotobook'.")
 
-    if data.get("spec_version") == "0.5.0-draft":
+    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft"}:
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             errors.append("Field 'title' must be a non-empty string.")
         if "book" in data and (not isinstance(data["book"], dict) or not isinstance(data["book"].get("id"), str)):
@@ -164,7 +169,7 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(spread, dict):
             errors.append(f"{prefix} must be an object.")
             continue
-        if data.get("spec_version") == "0.5.0-draft":
+        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft"}:
             editor_controls = {"auto_layout_enabled", "auto_layout_mode", "auto_layout_gap_mm", "auto_layout_margin_mm"}
             present = sorted(editor_controls & set(spread))
             if present:
@@ -186,11 +191,18 @@ def validate_manifest(data: Any) -> list[str]:
                     errors.append(f"{l_prefix} missing required field '{req}'.")
             if layer.get("type") not in ALLOWED_LAYER_TYPES:
                 errors.append(f"{l_prefix}.type must be one of {sorted(ALLOWED_LAYER_TYPES)}.")
-            for path_field in ("src", "poster_path", "mask_asset_url", "frame_asset_url"):
-                if path_field in layer:
+            for path_field in ("src", "poster_path", "preview_loop_path", "source_video_path", "audio_path", "model_3d_path", "asset_path", "mask_asset_url", "frame_asset_url"):
+                if path_field in layer and layer[path_field] is not None:
                     val = layer[path_field]
                     if not isinstance(val, str) or not is_portable_relative_path(val):
                         errors.append(f"{l_prefix}.{path_field} must be a portable relative POSIX path.")
+
+            for group, field in (("frame", "asset_url"), ("pattern_overlay", "asset_path")):
+                values = layer.get(group)
+                if isinstance(values, dict) and values.get(field) is not None:
+                    val = values[field]
+                    if not isinstance(val, str) or not is_portable_relative_path(val):
+                        errors.append(f"{l_prefix}.{group}.{field} must be a portable relative POSIX path.")
 
     extensions = data.get("extensions")
     if extensions is not None:

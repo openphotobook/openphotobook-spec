@@ -2,6 +2,14 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## [0.5.1-draft] - 2026-12-18
+
+### Fixed
+- Accept nullable optional layer paths and validate nested frame and overlay asset paths.
+
+### Changed
+- Document FlipForge-led development and optional backward compatibility until FlipForge 1.0. Private cross-repository checks run in FlipForge CI.
+
 ## [0.4.0-draft] - 2026-12-14
 
 ### Changed

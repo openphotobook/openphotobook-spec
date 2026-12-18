@@ -32,14 +32,14 @@ Account credentials, order histories, and shipping/billing details stay strictly
 You do not need to rewrite an entire application at once to work with OpenPhotobook:
 
 1. **Inspect the spec, schema, and samples:** Start with [`spec/format-overview.md`](spec/format-overview.md), [`schemas/openphotobook.schema.json`](schemas/openphotobook.schema.json), and the sample packages under [`examples/`](examples/).
-2. **Validate manifests early:** Run `python tools/validate.py` against sample or exported `manifest.json` files to check schema compliance and path rules (`v0.5.0-draft` is an evolving draft ahead of `v1.0.0`).
+2. **Validate manifests early:** Run `python tools/validate.py` against sample or exported `manifest.json` files to check schema compliance and path rules (`v0.5.1-draft` is an evolving draft ahead of `v1.0.0`).
 3. **Map core fields first, isolate extensions:** Map shared book, page/spread, layer, and relative asset data into the core, and place vendor-specific or experimental state inside `extensions.<namespace>` while preserving unknown namespaces during round-trips.
 4. **Keep packages portable and clean:** Use relative POSIX paths (`assets/...`), avoid local machine drive paths or secrets, and keep user/order/billing data out of the book manifest.
 5. **Share feedback & proposals:** Open [GitHub issues](https://github.com/openphotobook/openphotobook-spec/issues) for reproducible bugs or specification proposals, or join the discussion on the [OpenPhotobook Discord](https://discord.gg/UHc9YkBTYt) ([openphotobook@flipforge.de](mailto:openphotobook@flipforge.de) for maintainership inquiries).
 
 TECHNICAL PART
 
-# OpenPhotobook Specification (`v0.5.0-draft`)
+# OpenPhotobook Specification (`v0.5.1-draft`)
 
 Open specification, JSON schema, sample packages, and reference tooling for portable photobooks and interactive flipbooks.
 
@@ -53,7 +53,7 @@ The current draft is evolving. Compatibility claims apply to the versions and fi
 
 | Application | Role | Specification | Homepage |
 |---|---|---|---|
-| FlipForge | Reference implementation | 0.5.0-draft | [flipforge.de](https://www.flipforge.de) |
+| FlipForge | Reference implementation | 0.5.1-draft | [flipforge.de](https://www.flipforge.de) |
 
 The maintained [application directory](applications.json) contains the same information for the specification site. Add applications with evidence of their supported version and capabilities.
 
@@ -71,12 +71,12 @@ Discuss OpenPhotobook on the [OpenPhotobook Discord](https://discord.gg/UHc9YkBT
 
 ## Status & Versioning
 
-- **Current draft:** `v0.5.0-draft` (work in progress, subject to change prior to `v1.0.0`).
+- **Current draft:** `v0.5.1-draft` (work in progress, subject to change prior to `v1.0.0`).
 - **Versioning:** Specification and application versions are independent.
 
 ## Design Principles: Core Simplicity vs. Extensibility
 
-OpenPhotobook follows a strict separation between a **minimal, interoperable core** and **controlled extensions**. FlipForge is the leading product and reference implementation: features it introduces that change portable book content, structure, rights, or interactions are assessed for coordinated core standardization before or alongside their FlipForge implementation. Application-specific UI/runtime details remain outside the core.
+OpenPhotobook follows a strict separation between a **minimal, interoperable core** and **controlled extensions**. FlipForge is the leading product and reference implementation: features it introduces that change portable book content, structure, rights, or interactions are assessed for coordinated core standardization after their FlipForge implementation is tested. Application-specific UI/runtime details remain outside the core.
 
 - **Focused Core:** The core covers book metadata, version identifiers, ordered FlipForge-compatible spreads, print profiles, asset inventory, layers, rights, integrity, and portable relative asset paths.
 - **Controlled Extensions (`extensions`):** Genuinely vendor-specific, experimental, or runtime-only details (such as private studio state) live in `extensions` namespaces. Shared flipbook behavior does not belong in an extension merely because FlipForge introduced it.

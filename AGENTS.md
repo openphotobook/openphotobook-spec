@@ -17,6 +17,8 @@ Preserve the dual licences. Use the configured GitHub noreply address for commit
 
 ## Codex and Antigravity
 
-Codex and Antigravity use this shared guidance. For portable format changes, inspect the matching FlipForge schema and record the specification version and full FlipForge commit SHA. Coordinate schema, overview, examples, validator and changelog changes together.
+Codex and Antigravity use this shared guidance. FlipForge leads portable behavior while maintained by a single developer. Until FlipForge 1.0, backward compatibility and migration support are optional. Reject unsupported manifests safely and preserve existing files.
 
-Run the local validation commands above. When both checkouts are available, compare their schemas with `python tools/compare_schema.py schemas/openphotobook.schema.json <flipforge-root>/backend/app/schemas/openphotobook.schema.json`. Report the actual result and any unavailable checks in the pull request. The GitHub comparison workflow is the shared automated check once configured. Neither agent should change the other repository or grant credentials without authorization.
+Implement and test portable behavior in FlipForge first, then synchronize the OPB schema, specification, examples, validator and changelog as applicable. Record mappings and loss. Keep app-specific runtime state private.
+
+Run the local validation commands above. When both checkouts are available, compare their schemas with python tools/compare_schema.py schemas/openphotobook.schema.json <flipforge-root>/backend/app/schemas/openphotobook.schema.json. The private FF CI checks the reviewed public OPB reference and reports upstream drift. Do not grant the public repository access to private FF code or credentials. Report actual results and unavailable checks.
