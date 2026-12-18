@@ -1,6 +1,6 @@
 # Interoperability status and format alignment
 
-Status: v0.5.0-draft core mapping implemented in both repositories on 2026-12-15. Compatibility remains a tested mapping for the recorded fixtures, not a general interoperability guarantee.
+Status: v0.5.1-draft core mapping implemented in both repositories on 2026-12-15. Compatibility remains a tested mapping for the recorded fixtures, not a general interoperability guarantee.
 
 ## Relationship and evolution direction
 
@@ -14,4 +14,4 @@ The shared core includes book content, print data, assets, rights declarations a
 
 ## FlipForge reference alignment
 
-FlipForge is the leading product and reference implementation for reusable photobook capabilities. Its portable behavior is coordinated into OpenPhotobook core before or alongside the FlipForge implementation. The v0.72.2 contract work maps FlipForge's book metadata, print profile, media inventory, spreads, layers, backgrounds, audio and access/integrity declarations into one versioned OPB core. `extensions.*` remains for genuinely vendor-specific or runtime-only data. The v0.72.7 fixture checks the v0.5 design-style and printed-spine fields in both repositories; it does not establish compatibility with independent readers.
+FlipForge is the leading product and reference implementation for reusable photobook capabilities. Its portable behavior is implemented and tested in FlipForge first, then coordinated into OpenPhotobook core. Until FlipForge 1.0, support for older OPB versions and migrations is optional. Existing migrations may remain without creating a general backward-compatibility guarantee. The v0.72.2 contract work maps FlipForge's book metadata, print profile, media inventory, spreads, layers, backgrounds, audio and access/integrity declarations into one versioned OPB core. `extensions.*` remains for genuinely vendor-specific or runtime-only data. The v0.72.7 fixture checks the v0.5 design-style and printed-spine fields in both repositories; it does not establish compatibility with independent readers.

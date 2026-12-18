@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.5.0-draft`)
+# OpenPhotobook Format Overview (`v0.5.1-draft`)
 
 ## 1. Purpose & Scope
 
@@ -34,7 +34,7 @@ my-photobook/
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.5.0-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.5.1-draft"`). |
 | `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
@@ -82,9 +82,9 @@ The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-
 - **Two-Track Versioning:** Structure/interface changes (`spec_version` / `schema_version` + `min_compatible_*`) evolve independently of print-shop spec revisions (`print_spec_version` + `min_compatible_print_spec_version`).
 - **Strict Data Isolation:** Shipping addresses, billing/payment records, account PII, credentials, and local OS filesystem paths MUST NEVER appear in manifests or prepress profiles.
 - Unknown keys inside `extensions.<namespace>` MUST be preserved during round-trip conversions and ignored by readers that do not implement that namespace.
-- Portable fields MUST NOT be moved into a vendor extension to avoid updating this specification. FlipForge is the leading product/reference implementation; shared behavior is coordinated into core before or alongside implementation.
+- Portable fields MUST NOT be moved into a vendor extension to avoid updating this specification. FlipForge is the leading product/reference implementation; shared behavior is coordinated into core after the FlipForge implementation is tested.
 - Core objects prohibit arbitrary undeclared top-level keys (`additionalProperties: false` in `openphotobook.schema.json`) to prevent typos and schema drift.
 
 ## FlipForge core alignment
 
-The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In v0.5.0-draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.
+The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In v0.5.1-draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.

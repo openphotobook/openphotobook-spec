@@ -28,16 +28,16 @@ class SiteHistoryTests(unittest.TestCase):
             git("init")
             git("add", ".")
             git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "old")
-            git("tag", "v0.5.0-draft")
+            git("tag", "v0.5.1-draft")
             readme = root / "README.md"
-            readme.write_text(readme.read_text(encoding="utf-8").replace("Current draft:** `v0.5.0-draft`", "Current draft:** `v0.6.0-draft`"), encoding="utf-8")
+            readme.write_text(readme.read_text(encoding="utf-8").replace("Current draft:** `v0.5.1-draft`", "Current draft:** `v0.6.0-draft`"), encoding="utf-8")
             (root / "schemas/openphotobook.schema.json").write_text('{"revision":"new"}', encoding="utf-8")
-            (root / "published-versions.json").write_text('["v0.5.0-draft"]', encoding="utf-8")
+            (root / "published-versions.json").write_text('["v0.5.1-draft"]', encoding="utf-8")
             git("add", ".")
             git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "new")
             build_site.build(output, root=root)
             build_site.add_published_versions(output, root=root)
-            self.assertEqual(json.loads((output / "v0.5.0-draft/schemas/openphotobook.schema.json").read_text())["revision"], "old")
+            self.assertEqual(json.loads((output / "v0.5.1-draft/schemas/openphotobook.schema.json").read_text())["revision"], "old")
             self.assertEqual(json.loads((output / "v0.6.0-draft/schemas/openphotobook.schema.json").read_text())["revision"], "new")
 
     def test_rejects_unsafe_version_names(self):
