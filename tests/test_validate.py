@@ -199,6 +199,21 @@ class NestedAssetReferenceTests(unittest.TestCase):
         manifest = {"spreads": [{"layers": [{"frame": {"asset_url": "assets/frame.png"}}]}]}
         self.assertIn("assets/frame.png", referenced_asset_paths(manifest))
 
+    def test_extension_frame_asset_url_is_not_treated_as_package_file(self):
+        from tools.validate import referenced_asset_paths
+
+        manifest = {
+            "spreads": [{"layers": [{"frame": {"asset_url": "assets/frame.png"}}]}],
+            "extensions": {
+                "thirdparty": {
+                    "frame": {"asset_url": "https://example.org/decoration"},
+                }
+            },
+        }
+        paths = referenced_asset_paths(manifest)
+        self.assertIn("assets/frame.png", paths)
+        self.assertNotIn("https://example.org/decoration", paths)
+
 
 if __name__ == '__main__':
     unittest.main()
