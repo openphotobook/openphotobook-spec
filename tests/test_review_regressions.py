@@ -25,6 +25,11 @@ class ReviewRegressionTests(unittest.TestCase):
                 data["spreads"][0]["layers"][1]["text_document"] = {"version": 1, "html": "<script>bad()</script>"}
                 self.assertTrue(validate_manifest(data))
 
+    def test_malformed_html_declaration_returns_errors(self):
+        doc = json.loads((ROOT / "examples/minimal-book/manifest.json").read_text(encoding="utf-8"))
+        doc["spreads"][0]["layers"][1]["text_document"] = {"version": 1, "html": "<![foo]>"}
+        self.assertTrue(validate_manifest(doc))
+
     def test_invalid_containers_return_errors(self):
         doc = json.loads((ROOT / "examples/minimal-book/manifest.json").read_text(encoding="utf-8"))
         doc["spreads"][0]["layers"] = None
