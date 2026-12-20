@@ -17,6 +17,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "schemas/openphotobook.schema.json",
+    "schemas/dcterms-context.jsonld",
     "spec/format-overview.md",
     "spec/interoperability.md",
     "examples/minimal-book/manifest.json",
@@ -98,6 +99,8 @@ def build(output, root=None):
     assets = approved_assets(root)
     version_dir = output / f"v{version}"
     for name in FILES:
+        if name == "schemas/dcterms-context.jsonld" and not (root / name).is_file():
+            continue
         target = version_dir / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)

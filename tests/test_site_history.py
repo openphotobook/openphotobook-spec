@@ -21,6 +21,9 @@ class SiteHistoryTests(unittest.TestCase):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)
+            readme = root / "README.md"
+            import re
+            readme.write_text(re.sub(r"Current draft:\*\* `v[^\x60]+`", "Current draft:** `v0.5.1-draft`", readme.read_text(encoding="utf-8")), encoding="utf-8")
             (root / "assets/public-assets.json").write_text("[]", encoding="utf-8")
             (root / "schemas/openphotobook.schema.json").write_text('{"revision":"old"}', encoding="utf-8")
             def git(*args):
