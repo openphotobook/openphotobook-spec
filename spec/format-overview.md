@@ -31,6 +31,23 @@ my-photobook/
 
 ## 4. Core Manifest Fields
 
+### Image crop and cover panels
+
+The optional layer `crop` object contains `x` and `y` in [-1, 1] and
+`scale` in [1, 5]. Zero pan centers the source image. Positive pan moves
+the image right or down, revealing the left or top of the source. At scale
+1, use the largest source rectangle matching the content box aspect ratio.
+Divide its dimensions by scale. Subtract each pan value multiplied by half
+the remaining source extent from the centered crop origin. Use orientation-
+corrected source dimensions. Layer rotation is separate from the crop.
+
+For the symmetric cover model, the physical trim panels have widths of
+page width, spine width and page width, in that order. Their coordinates
+exclude outer bleed. The print profile supplies the dimensions and spine
+width. Supplier-specific hinges and turn-ins require a separate print
+specification. Automatic layout controls remain editor-local; the portable
+layers contain the resulting geometry.
+
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |

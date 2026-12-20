@@ -2,6 +2,13 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## Unreleased
+
+### Changed
+- Define and validate normalized image crop coordinates and scale.
+- Document symmetric cover panel geometry and the boundary between portable
+  layer positions and editor-local automatic layout controls.
+
 ## [0.6.0-draft]
 
 ### Added
