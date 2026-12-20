@@ -1,6 +1,6 @@
 {
   "spec": "openphotobook",
-  "spec_version": "0.5.1-draft",
+  "spec_version": "0.6.0-draft",
   "title": "Minimal Sample Photobook",
   "language": "de-DE",
   "unit": "mm",
@@ -22,7 +22,10 @@
           "y_mm": 20,
           "width_mm": 240,
           "height_mm": 170,
-          "asset_id": "asset-01"
+          "asset_id": "asset-01",
+          "accessibility": {
+            "alt_text": "A mountain landscape"
+          }
         },
         {
           "id": "layer-title-01",
@@ -35,15 +38,46 @@
           "x_mm": 300,
           "y_mm": 40,
           "width_mm": 220,
-          "height_mm": 30
+          "height_mm": 30,
+          "text_document": {
+            "version": 1,
+            "html": "<h1>Summer Memories 2026</h1>"
+          }
         },
         {
           "id": "layer-hotspot-01",
-          "type": "shape",
+          "type": "hotspot",
           "x_mm": 300,
           "y_mm": 140,
           "width_mm": 40,
-          "height_mm": 40
+          "height_mm": 40,
+          "action": {
+            "type": "external_url",
+            "url": "https://example.org/",
+            "label": "Visit the example site"
+          },
+          "annotation_target": {
+            "source": "urn:opb:spread:spread-001",
+            "selector": {
+              "type": "FragmentSelector",
+              "value": "xywh=percent:50,50,10,10"
+            }
+          }
+        },
+        {
+          "id": "caption-01",
+          "type": "text",
+          "x_mm": 20,
+          "y_mm": 195,
+          "width_mm": 240,
+          "height_mm": 10,
+          "caption_of_layer_id": "layer-photo-01",
+          "reading_order": 1,
+          "text_document": {
+            "version": 1,
+            "html": "<figcaption>Mountain landscape</figcaption>"
+          },
+          "text": "Mountain landscape"
         }
       ],
       "name": "Spread 1",
@@ -71,5 +105,16 @@
     "binding": "layflat",
     "paper_type": "layflat_photo"
   },
-  "min_compatible_spec_version": "0.5.1-draft"
+  "min_compatible_spec_version": "0.6.0-draft",
+  "book": {
+    "id": "sample-book",
+    "description_metadata": {
+      "creators": [
+        "Example Studio"
+      ],
+      "description": "Synthetic example book",
+      "identifier": "urn:example:sample-book",
+      "rights_statement": "Example content"
+    }
+  }
 }

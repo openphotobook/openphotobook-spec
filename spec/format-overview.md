@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.5.1-draft`)
+# OpenPhotobook Format Overview (`v0.6.0-draft`)
 
 ## 1. Purpose & Scope
 
@@ -88,3 +88,61 @@ The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-
 ## FlipForge core alignment
 
 The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In v0.5.1-draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.
+
+
+## 0.6 semantic text and accessibility
+
+Text layers may carry `text_document` with version 1 and a UTF-8 HTML fragment.
+Supported elements are p, h1–h6, blockquote, ul, ol, li, figcaption, strong,
+em, a and br. The only attributes are lang, dir and HTTP(S) href on a.
+Readers must validate the fragment, enforce the 100,000 character and 32-level
+limits, and render it without executing markup. Heading level is independent
+of font size. The plain `text` field is a projection for readers without rich text.
+A caption's `caption_of_layer_id` identifies a photo or image in the same spread.
+Nonnegative `reading_order` precedes unspecified order, with stable layer order
+for ties. Missing values retain existing geometry and layer order.
+
+A media layer may carry `accessibility` with `alt_text`, `decorative`,
+`transcript` and `caption_tracks`. Decorative media must not have alternative
+text. Tracks reference relative UTF-8 WebVTT files and declare language,
+kind (captions or subtitles), and an optional label. Include referenced files
+in the package. Language tags support language, optional script and optional
+region. The root language applies when no local language is specified.
+
+## Actions and Web Annotation targets
+
+A known action has a nonempty accessible label. Supported types are
+`external_url` with an HTTP(S) URL without credentials, `internal_spread` with
+`target_spread_id`, and `play_media` with `target_layer_id` referring to
+a video or audio widget in the book. Reject dangling references. Preserve unknown
+action data when safe and keep it inert. No executable book code is permitted.
+
+An optional `annotation_target` contains a book-scoped source URN and a selector.
+Sources use `urn:opb:spread:<id>` or `urn:opb:asset:<id>` for a photo asset.
+Percent-encode IDs as URI components. Resolve against the current manifest.
+A FragmentSelector uses integer `xywh=percent:x,y,w,h` within 0–100 with
+positive dimensions. A SvgSelector contains bounded, safe geometry in
+`viewBox="0 0 100 100"`; scripts, external references, styles and transforms
+are forbidden. Clip geometry to the source viewport. Map source percentages
+to the rendered source rectangle independently on each axis. The selector
+provides hit geometry; the layer action provides the interaction and label.
+When no selector exists, use the layer's percentage bounds or physical
+geometry. A Web Annotation projection uses SpecificResource and the selector,
+with a textual label body. It does not encode executable actions. Conversion
+of fractional percentages to Media Fragments rounds edges and must report
+loss; use the original exact bounds when retained. Unknown actions remain inert.
+
+## Descriptive metadata
+
+The root title and language map to dcterms:title and dcterms:language.
+Optional `book.description_metadata` contains creators, description,
+identifier, rights_statement and license_url, mapped to dcterms:creator,
+dcterms:description, dcterms:identifier, dcterms:rights and dcterms:license.
+Creators are supplied public attribution names. Identifiers are book-scoped
+descriptive values. License URLs must be HTTP(S) without credentials. Never
+populate these fields from account identities or private service records.
+The local `schemas/dcterms-context.jsonld` context supports a JSON-LD projection
+without a network request. This descriptive rights statement is separate
+from access-control permissions.
+
+The current URL policy requires a hostname containing a dot. Single-label hosts and IPv6 literals without a dot are rejected. URLs must use HTTP(S) without credentials.

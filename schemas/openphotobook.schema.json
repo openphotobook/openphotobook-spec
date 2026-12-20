@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.5/openphotobook.schema.json",
+  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.6/openphotobook.schema.json",
   "title": "OpenPhotobook Project Manifest",
-  "description": "OpenPhotobook v0.5.1-draft core schema aligned with the FlipForge reference implementation.",
+  "description": "OpenPhotobook v0.6.0-draft core schema aligned with the FlipForge reference implementation.",
   "type": "object",
   "required": [
     "spec",
@@ -19,6 +19,7 @@
       ],
       "additionalProperties": true,
       "properties": {
+        "description_metadata": {"anyOf": [{"$ref": "#/$defs/BookDescription"},{"type": "null"}]},
         "id": {
           "type": "string",
           "minLength": 1
@@ -221,7 +222,7 @@
     },
     "language": {
       "type": "string",
-      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+      "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?$"
     },
     "unit": {
       "type": "string",
@@ -273,6 +274,14 @@
     }
   },
   "$defs": {
+    "FragmentSelector": {"additionalProperties": false,"properties": {"type": {"const": "FragmentSelector","title": "Type","type": "string"},"value": {"maxLength": 64,"title": "Value","type": "string"}},"required": ["type","value"],"title": "FragmentSelector","type": "object"},
+    "SvgSelector": {"additionalProperties": false,"properties": {"type": {"const": "SvgSelector","title": "Type","type": "string"},"value": {"maxLength": 100000,"title": "Value","type": "string"}},"required": ["type","value"],"title": "SvgSelector","type": "object"},
+    "AnnotationTarget": {"additionalProperties": false,"properties": {"source": {"maxLength": 512,"title": "Source","type": "string"},"selector": {"discriminator": {"mapping": {"FragmentSelector": "#/$defs/FragmentSelector","SvgSelector": "#/$defs/SvgSelector"},"propertyName": "type"},"oneOf": [{"$ref": "#/$defs/FragmentSelector"},{"$ref": "#/$defs/SvgSelector"}],"title": "Selector"}},"required": ["source","selector"],"title": "AnnotationTarget","type": "object"},
+    "BookDescription": {"additionalProperties": false,"properties": {"creators": {"items": {"maxLength": 1024,"minLength": 1,"pattern": "\\S","type": "string"},"maxItems": 64,"title": "Creators","type": "array"},"description": {"anyOf": [{"maxLength": 10000,"type": "string"},{"type": "null"}],"default": null,"title": "Description"},"identifier": {"anyOf": [{"maxLength": 1024,"minLength": 1,"pattern": "\\S","type": "string"},{"type": "null"}],"default": null,"title": "Identifier"},"rights_statement": {"anyOf": [{"maxLength": 10000,"type": "string"},{"type": "null"}],"default": null,"title": "Rights Statement"},"license_url": {"anyOf": [{"type": "string"},{"type": "null"}],"default": null,"title": "License Url"}},"title": "BookDescription","type": "object"},
+    "CaptionTrack": {"additionalProperties": false,"properties": {"path": {"maxLength": 512,"title": "Path","type": "string"},"language": {"maxLength": 35,"title": "Language","type": "string"},"kind": {"default": "captions","enum": ["captions","subtitles"],"title": "Kind","type": "string"},"label": {"anyOf": [{"maxLength": 128,"type": "string"},{"type": "null"}],"default": null,"title": "Label"}},"required": ["path","language"],"title": "CaptionTrack","type": "object"},
+    "MediaAccessibility": {"additionalProperties": false,"properties": {"alt_text": {"anyOf": [{"maxLength": 10000,"type": "string"},{"type": "null"}],"default": null,"title": "Alt Text"},"decorative": {"default": false,"title": "Decorative","type": "boolean"},"transcript": {"anyOf": [{"maxLength": 100000,"type": "string"},{"type": "null"}],"default": null,"title": "Transcript"},"caption_tracks": {"items": {"$ref": "#/$defs/CaptionTrack"},"maxItems": 32,"title": "Caption Tracks","type": "array"}},"title": "MediaAccessibility","type": "object"},
+    "portableAction": {"type": "object","required": ["type"],"properties": {"type": {"type": "string","minLength": 1,"maxLength": 128},"label": {"type": "string","minLength": 1,"maxLength": 256},"url": {"type": "string","pattern": "^https?://"},"target_spread_id": {"type": "string","minLength": 1},"target_layer_id": {"type": "string","minLength": 1}},"additionalProperties": true,"allOf": [{"if": {"properties": {"type": {"const": "external_url"}}},"then": {"required": ["url","label"]}},{"if": {"properties": {"type": {"const": "internal_spread"}}},"then": {"required": ["target_spread_id","label"]}},{"if": {"properties": {"type": {"const": "play_media"}}},"then": {"required": ["target_layer_id","label"]}}]},
+    "percentBounds": {"type": "object","additionalProperties": false,"required": ["x","y","width","height"],"properties": {"x": {"type": "number","minimum": 0,"maximum": 100},"y": {"type": "number","minimum": 0,"maximum": 100},"width": {"type": "number","minimum": 0,"maximum": 100},"height": {"type": "number","minimum": 0,"maximum": 100}}},
     "designStyle": {
       "type": "object",
       "additionalProperties": false,
@@ -930,6 +939,8 @@
       ],
       "additionalProperties": true,
       "properties": {
+        "annotation_target": {"anyOf": [{"$ref": "#/$defs/AnnotationTarget"}, {"type": "null"}]},
+        "accessibility": {"anyOf": [{"$ref": "#/$defs/MediaAccessibility"},{"type": "null"}]},
         "id": {
           "type": "string",
           "minLength": 1
@@ -1172,6 +1183,22 @@
         "asset_path": {
           "$ref": "#/$defs/nullableRelativePath"
         },
+        "caption_of_layer_id": { "type": ["string", "null"], "maxLength": 128 },
+        "reading_order": { "type": ["integer", "null"], "minimum": 0 },
+        "text_document": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "html"],
+              "properties": {
+                "version": { "const": 1 },
+                "html": { "type": "string", "maxLength": 100000 }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
         "text": {
           "type": "string"
         },
@@ -1197,14 +1224,8 @@
         "shape_kind": {
           "type": "string"
         },
-        "action": {
-          "type": "object",
-          "additionalProperties": true
-        },
-        "pct_bounds": {
-          "type": "object",
-          "additionalProperties": true
-        },
+        "action": {"$ref": "#/$defs/portableAction"},
+        "pct_bounds": {"$ref": "#/$defs/percentBounds"},
         "attribution": {
           "$ref": "#/$defs/attribution"
         },

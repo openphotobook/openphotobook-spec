@@ -95,10 +95,18 @@ def validate_manifest(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return ["Manifest root must be a JSON object."]
 
+    if __package__:
+        from .portable_semantics import validate_portable
+    else:
+        from portable_semantics import validate_portable
+    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft") and isinstance(data.get("spreads"), list):
+        errors.extend(validate_portable(data))
+    if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
+        errors.append("Unsupported specification version.")
     if data.get("spec") != "openphotobook":
         errors.append("Field 'spec' must equal 'openphotobook'.")
 
-    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft"}:
+    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             errors.append("Field 'title' must be a non-empty string.")
         if "book" in data and (not isinstance(data["book"], dict) or not isinstance(data["book"].get("id"), str)):
@@ -169,7 +177,7 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(spread, dict):
             errors.append(f"{prefix} must be an object.")
             continue
-        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft"}:
+        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
             editor_controls = {"auto_layout_enabled", "auto_layout_mode", "auto_layout_gap_mm", "auto_layout_margin_mm"}
             present = sorted(editor_controls & set(spread))
             if present:
