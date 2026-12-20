@@ -67,6 +67,9 @@ class TextFragment(HTMLParser):
         if not self.stack or self.stack.pop() != tag:
             raise ValueError("Unbalanced text fragment")
 
+    def handle_comment(self, data):
+        raise ValueError("Comments are not allowed")
+
     def handle_decl(self, decl):
         raise ValueError("Declarations are not allowed")
 
@@ -78,7 +81,7 @@ def validate_text(document):
     if not isinstance(document, dict) or document.get("version") != 1 or not isinstance(document.get("html"), str):
         raise ValueError("Invalid text document")
     html = document["html"]
-    if len(html) > 100000:
+    if len(html) > 100000 or "\0" in html:
         raise ValueError("Text exceeds size limit")
     parser = TextFragment()
     parser.feed(html)
@@ -115,11 +118,13 @@ def validate_selector(target, spreads, assets):
         root = ET.fromstring(value)
         if root.tag.rsplit("}", 1)[-1] != "svg" or root.get("viewBox") != "0 0 100 100":
             raise ValueError("Invalid SVG viewport")
+        geometry_attrs = {"viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2",
+                          "cx", "cy", "r", "rx", "ry", "d", "points", "id"}
         for node in root.iter():
             if node.tag.rsplit("}", 1)[-1] not in {"svg", "g", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line"}:
                 raise ValueError("Unsafe SVG element")
             for key, val in node.attrib.items():
-                if key.rsplit("}", 1)[-1] in {"href", "style", "transform"} or key.lower().startswith("on") or "\\" in val:
+                if key not in geometry_attrs or re.search(r"url\s*\(|javascript\s*:|[\\@]", val, re.I):
                     raise ValueError("Unsafe SVG attribute")
     else:
         raise ValueError("Unsupported selector")
@@ -136,14 +141,16 @@ def validate_portable(data):
         errors.append("Invalid license URL.")
     spreads = data.get("spreads") or []
     spread_ids = {s["id"] for s in spreads if isinstance(s, dict) and isinstance(s.get("id"), str)}
-    assets = {a["id"] for a in data.get("assets", []) if isinstance(a, dict) and isinstance(a.get("id"), str) and a.get("media_kind", "photo") == "photo"}
-    layers = {l["id"]: l.get("type") for s in spreads if isinstance(s, dict)
-              for l in s.get("layers", []) if isinstance(l, dict) and isinstance(l.get("id"), str)}
+    asset_list = data.get("assets") if isinstance(data.get("assets"), list) else []
+    assets = {a["id"] for a in asset_list if isinstance(a, dict) and isinstance(a.get("id"), str) and a.get("media_kind", "photo") == "photo"}
+    layers = {l["id"]: l.get("type") for s in spreads if isinstance(s, dict) and isinstance(s.get("layers"), list)
+              for l in s["layers"] if isinstance(l, dict) and isinstance(l.get("id"), str)}
     for spread in spreads:
         if not isinstance(spread, dict):
             continue
-        local = {l.get("id"): l.get("type") for l in spread.get("layers", []) if isinstance(l, dict) and isinstance(l.get("id"), str)}
-        for layer in spread.get("layers", []):
+        layer_list = spread.get("layers") if isinstance(spread.get("layers"), list) else []
+        local = {l.get("id"): l.get("type") for l in layer_list if isinstance(l, dict) and isinstance(l.get("id"), str)}
+        for layer in layer_list:
             if not isinstance(layer, dict):
                 continue
             try:

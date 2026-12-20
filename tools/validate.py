@@ -99,7 +99,7 @@ def validate_manifest(data: Any) -> list[str]:
         from .portable_semantics import validate_portable
     else:
         from portable_semantics import validate_portable
-    if data.get("spec_version") == "0.6.0-draft" and isinstance(data.get("spreads"), list):
+    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft") and isinstance(data.get("spreads"), list):
         errors.extend(validate_portable(data))
     if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
         errors.append("Unsupported specification version.")
