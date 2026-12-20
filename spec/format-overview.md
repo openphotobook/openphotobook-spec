@@ -144,3 +144,5 @@ populate these fields from account identities or private service records.
 The local `schemas/dcterms-context.jsonld` context supports a JSON-LD projection
 without a network request. This descriptive rights statement is separate
 from access-control permissions.
+
+The current URL policy requires a hostname containing a dot. Single-label hosts and IPv6 literals without a dot are rejected. URLs must use HTTP(S) without credentials.
