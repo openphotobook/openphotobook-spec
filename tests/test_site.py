@@ -30,7 +30,7 @@ class SiteTests(unittest.TestCase):
             self.make_source(root, ["assets/brand/logo.svg"])
             with patch.object(build_site, "ROOT", root):
                 build_site.build(output)
-            for base in (output, output / "v0.5.1-draft"):
+            for base in (output, output / ("v" + build_site.current_version(ROOT))):
                 self.assertEqual((base / "assets/brand/logo.svg").read_text(encoding="utf-8"), "<svg></svg>")
                 self.assertFalse((base / "assets/brand/private.svg").exists())
 
@@ -51,17 +51,17 @@ class SiteTests(unittest.TestCase):
             self.assertIn("https://buymeacoffee.com/flipforge", page)
             self.assertIn("https://www.flipforge.de", page)
             self.assertIn("https://discord.gg/UHc9YkBTYt", page)
-            self.assertIn("v0.5.1-draft/", page)
-            self.assertTrue((output / "v0.5.1-draft/schemas/openphotobook.schema.json").is_file())
-            self.assertTrue((output / "v0.5.1-draft/spec/format-overview.html").is_file())
-            self.assertTrue((output / "v0.5.1-draft/examples/minimal-book/manifest.json").is_file())
+            self.assertIn(("v" + build_site.current_version(ROOT) + "/"), page)
+            self.assertTrue((output / ("v" + build_site.current_version(ROOT) + "/schemas/openphotobook.schema.json")).is_file())
+            self.assertTrue((output / ("v" + build_site.current_version(ROOT) + "/spec/format-overview.html")).is_file())
+            self.assertTrue((output / ("v" + build_site.current_version(ROOT) + "/examples/minimal-book/manifest.json")).is_file())
 
 class BmacBrandTests(unittest.TestCase):
     def test_published_support_link_uses_official_button(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, "tools/build_site.py", "--output", tmp], cwd=ROOT, check=True)
             output = Path(tmp)
-            for base in (output, output / "v0.5.1-draft"):
+            for base in (output, output / ("v" + build_site.current_version(ROOT))):
                 page = (base / "index.html").read_text(encoding="utf-8")
                 self.assertIn("bmc-button.svg", page)
                 self.assertIn("https://buymeacoffee.com/flipforge", page)

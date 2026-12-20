@@ -2,6 +2,17 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## [0.6.0-draft]
+
+### Added
+- Versioned semantic HTML text, caption references, reading order and media accessibility.
+- Typed interaction actions and the bounded Web Annotation target profile.
+- Dublin Core descriptive metadata and a pinned local JSON-LD context.
+
+### Changed
+- Validate safe text, target references, media paths and supported versions.
+- No general migration is specified. Existing older readers may omit new fields and must report losses.
+
 ## [0.5.1-draft] - 2026-12-18
 
 ### Fixed
