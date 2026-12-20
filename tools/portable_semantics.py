@@ -73,6 +73,9 @@ class TextFragment(HTMLParser):
     def handle_decl(self, decl):
         raise ValueError("Declarations are not allowed")
 
+    def unknown_decl(self, data):
+        raise ValueError("Declarations are not allowed")
+
     def handle_pi(self, data):
         raise ValueError("Processing instructions are not allowed")
 
@@ -84,8 +87,11 @@ def validate_text(document):
     if len(html) > 100000 or "\0" in html:
         raise ValueError("Text exceeds size limit")
     parser = TextFragment()
-    parser.feed(html)
-    parser.close()
+    try:
+        parser.feed(html)
+        parser.close()
+    except AssertionError as exc:
+        raise ValueError("Malformed text declaration") from exc
     if parser.stack:
         raise ValueError("Unclosed text fragment")
 
