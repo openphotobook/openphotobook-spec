@@ -15,3 +15,14 @@ The shared core includes book content, print data, assets, rights declarations a
 ## FlipForge reference alignment
 
 FlipForge is the leading product and reference implementation for reusable photobook capabilities. Its portable behavior is implemented and tested in FlipForge first, then coordinated into OpenPhotobook core. Until FlipForge 1.0, support for older OPB versions and migrations is optional. Existing migrations may remain without creating a general backward-compatibility guarantee. The v0.72.2 contract work maps FlipForge's book metadata, print profile, media inventory, spreads, layers, backgrounds, audio and access/integrity declarations into one versioned OPB core. `extensions.*` remains for genuinely vendor-specific or runtime-only data. The v0.72.7 fixture checks the v0.5 design-style and printed-spine fields in both repositories; it does not establish compatibility with independent readers.
+
+
+## v0.6.0-draft
+
+The FlipForge-led contract adds semantic text, image captions, reading order,
+media accessibility, typed actions, Web Annotation targets and descriptive
+Dublin Core metadata. Shared schemas and synthetic fixtures are checked in
+both repositories. The local profile rejects unsafe content and unresolved
+references. Legacy plain text remains plain text when no document is supplied.
+Converting fractional geometry to integer Media Fragments can lose precision.
+Public review and independent implementation verification remain pending.

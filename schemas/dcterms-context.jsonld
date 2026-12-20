@@ -1,0 +1,15 @@
+{
+  "@context": {
+    "dcterms": "http://purl.org/dc/terms/",
+    "title": "dcterms:title",
+    "creator": "dcterms:creator",
+    "description": "dcterms:description",
+    "identifier": "dcterms:identifier",
+    "language": "dcterms:language",
+    "rights": "dcterms:rights",
+    "license": {
+      "@id": "dcterms:license",
+      "@type": "@id"
+    }
+  }
+}
