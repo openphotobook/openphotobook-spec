@@ -26,3 +26,13 @@ both repositories. The local profile rejects unsafe content and unresolved
 references. Legacy plain text remains plain text when no document is supplied.
 Converting fractional geometry to integer Media Fragments can lose precision.
 Public review and independent implementation verification remain pending.
+
+## v0.7.0-draft
+
+This candidate adds PDF and STL media kinds, optional automation protection,
+and a bounded crop contract with symmetric cover geometry. Older readers may
+reject new media kinds or ignore protection. The stricter crop schema rejects
+previously unconstrained values. Manual editing remains possible.
+
+FlipForge support for this draft requires a coordinated schema and round-trip
+verification. Independent reader compatibility has not been established.

@@ -63,7 +63,12 @@ def package_inventory(root: Path, manifest_file: Path) -> list[dict[str, Any]]:
     return records
 
 
-def referenced_asset_paths(value: Any) -> set[str]:
+def referenced_asset_paths(
+    value: Any,
+    *,
+    _in_layer: bool = False,
+    _in_extensions: bool = False,
+) -> set[str]:
     keys = {
         "path", "asset_path", "preview_path", "thumb_path", "cutout_path", "poster_path",
         "preview_loop_path", "source_video_path", "filmstrip_path", "audio_path", "derived_audio_path",
@@ -73,20 +78,25 @@ def referenced_asset_paths(value: Any) -> set[str]:
     found: set[str] = set()
     if isinstance(value, dict):
         for key, child in value.items():
-            if key == "frame" and isinstance(child, dict):
+            if key == "extensions" and isinstance(child, dict):
+                found.update(referenced_asset_paths(child, _in_layer=False, _in_extensions=True))
+            elif key == "layers" and not _in_extensions and isinstance(child, list):
+                for layer_item in child:
+                    found.update(referenced_asset_paths(layer_item, _in_layer=True, _in_extensions=False))
+            elif key == "frame" and _in_layer and not _in_extensions and isinstance(child, dict):
                 asset_url = child.get("asset_url")
                 if isinstance(asset_url, str) and asset_url:
                     found.add(asset_url)
-                found.update(referenced_asset_paths(child))
+                found.update(referenced_asset_paths(child, _in_layer=False, _in_extensions=False))
             elif key == "derivatives" and isinstance(child, dict):
                 found.update(path for path in child.values() if isinstance(path, str) and path)
             elif key in keys and isinstance(child, str) and child:
                 found.add(child)
             else:
-                found.update(referenced_asset_paths(child))
+                found.update(referenced_asset_paths(child, _in_layer=False, _in_extensions=_in_extensions))
     elif isinstance(value, list):
         for child in value:
-            found.update(referenced_asset_paths(child))
+            found.update(referenced_asset_paths(child, _in_layer=_in_layer, _in_extensions=_in_extensions))
     return found
 
 
@@ -99,14 +109,14 @@ def validate_manifest(data: Any) -> list[str]:
         from .portable_semantics import validate_portable
     else:
         from portable_semantics import validate_portable
-    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft") and isinstance(data.get("spreads"), list):
+    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.7.0-draft") and isinstance(data.get("spreads"), list):
         errors.extend(validate_portable(data))
-    if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
+    if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.7.0-draft"}:
         errors.append("Unsupported specification version.")
     if data.get("spec") != "openphotobook":
         errors.append("Field 'spec' must equal 'openphotobook'.")
 
-    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
+    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.7.0-draft"}:
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             errors.append("Field 'title' must be a non-empty string.")
         if "book" in data and (not isinstance(data["book"], dict) or not isinstance(data["book"].get("id"), str)):
@@ -177,7 +187,7 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(spread, dict):
             errors.append(f"{prefix} must be an object.")
             continue
-        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft"}:
+        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.7.0-draft"}:
             editor_controls = {"auto_layout_enabled", "auto_layout_mode", "auto_layout_gap_mm", "auto_layout_margin_mm"}
             present = sorted(editor_controls & set(spread))
             if present:
