@@ -27,7 +27,7 @@ references. Legacy plain text remains plain text when no document is supplied.
 Converting fractional geometry to integer Media Fragments can lose precision.
 Public review and independent implementation verification remain pending.
 
-## v0.7.0-draft
+## v0.6.2-draft
 
 This candidate adds PDF and STL media kinds, optional automation protection,
 and a bounded crop contract with symmetric cover geometry. Older readers may

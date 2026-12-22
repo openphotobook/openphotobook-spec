@@ -1,6 +1,6 @@
 {
   "spec": "openphotobook",
-  "spec_version": "0.7.0-draft",
+  "spec_version": "0.6.2-draft",
   "title": "Minimal Sample Photobook",
   "language": "de-DE",
   "unit": "mm",
@@ -107,7 +107,7 @@
     "binding": "layflat",
     "paper_type": "layflat_photo"
   },
-  "min_compatible_spec_version": "0.7.0-draft",
+  "min_compatible_spec_version": "0.6.2-draft",
   "book": {
     "id": "sample-book",
     "description_metadata": {

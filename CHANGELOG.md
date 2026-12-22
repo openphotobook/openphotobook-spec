@@ -2,7 +2,7 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
-## [0.7.0-draft]
+## [0.6.2-draft]
 
 ### Added
 - Explicit `pdf` and `stl` asset media kinds. Legacy FlipForge `other` records can be identified by filename extension on import.

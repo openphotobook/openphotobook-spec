@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.7/openphotobook.schema.json",
+  "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.6/openphotobook.schema.json",
   "title": "OpenPhotobook Project Manifest",
-  "description": "OpenPhotobook v0.7.0-draft core schema aligned with the FlipForge reference implementation.",
+  "description": "OpenPhotobook v0.6.2-draft core schema aligned with the FlipForge reference implementation.",
   "type": "object",
   "required": [
     "spec",

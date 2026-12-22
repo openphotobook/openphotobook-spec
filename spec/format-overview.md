@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.7.0-draft`)
+# OpenPhotobook Format Overview (`v0.6.2-draft`)
 
 ## 1. Purpose & Scope
 
