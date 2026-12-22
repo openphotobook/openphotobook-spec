@@ -34,5 +34,9 @@ and a bounded crop contract with symmetric cover geometry. Older readers may
 reject new media kinds or ignore protection. The stricter crop schema rejects
 previously unconstrained values. Manual editing remains possible.
 
-FlipForge support for this draft requires a coordinated schema and round-trip
-verification. Independent reader compatibility has not been established.
+The local FlipForge reference candidate was checked against this schema.
+The parsed schemas match. Reference tests cover PDF/STL package round trips,
+crop values and geometry, and preservation of spread and layer protection.
+Protected spreads inherit protection for all layers. Readers that ignore the
+optional protection fields cannot enforce them. The tested mapping does not
+establish compatibility with independent readers.
