@@ -1,7 +1,7 @@
 {
   "spec": "openphotobook",
-  "spec_version": "0.6.0-draft",
-  "min_compatible_spec_version": "0.6.0-draft",
+  "spec_version": "0.6.2-draft",
+  "min_compatible_spec_version": "0.6.2-draft",
   "title": "Prepress & Styled Sample Photobook",
   "language": "de-DE",
   "unit": "mm",

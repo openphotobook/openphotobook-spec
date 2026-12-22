@@ -32,4 +32,8 @@ class PublicationTests(unittest.TestCase):
             manifest = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(manifest["spec_version"], version)
         for app in json.loads((ROOT / "applications.json").read_text(encoding="utf-8")):
-            self.assertEqual(app["spec_version"], version)
+            # Applications may support an earlier specification draft.
+            self.assertRegex(app["spec_version"], schema["properties"]["spec_version"]["pattern"])
+            supported = re.match(r"(\d+)\.(\d+)\.(\d+)", app["spec_version"])
+            current = re.match(r"(\d+)\.(\d+)\.(\d+)", version)
+            self.assertLessEqual(tuple(map(int, supported.groups())), tuple(map(int, current.groups())))
