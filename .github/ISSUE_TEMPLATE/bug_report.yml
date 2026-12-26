@@ -14,7 +14,7 @@ body:
     id: version
     attributes:
       label: Specification version
-      placeholder: 0.5.0-draft
+      placeholder: 0.6.2-draft
     validations:
       required: true
   - type: textarea

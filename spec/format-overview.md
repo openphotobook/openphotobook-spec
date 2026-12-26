@@ -51,7 +51,7 @@ layers contain the resulting geometry.
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.5.1-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.6.2-draft"`). |
 | `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
@@ -106,7 +106,7 @@ The `integrity` digest uses `sha-256` and `opb-package-v1`. Hash `b"opb-package-
 
 ## FlipForge core alignment
 
-The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In v0.5.1-draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.
+The v0.72.2 contract adopts FlipForge's portable spread and layer field names directly. A spread is the ordered editing and reading unit; its dimensions are derived from the print profile. Do not wrap spreads in synthetic page records or rename their geometry fields during import/export. The previous FlipForge private project JSON is intentionally unsupported and has no migration path. In the current draft, the reusable book style and rendered spine input are core fields; generation controls and private/editor state remain outside portable content.
 
 
 ## 0.6 semantic text and accessibility
