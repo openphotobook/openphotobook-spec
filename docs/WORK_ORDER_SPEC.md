@@ -54,6 +54,13 @@ This guidance applies to FlipForge and OpenPhotobook release work orders. The cu
 - [ ] Once all other DoD items pass, move this completed pack to `.done/<release>/Pack-N.md`, update the release index and links, and create the local pack commit including that move. Report its identifier and `git status -s`; preserve and exclude unrelated pre-existing changes. Do not push without explicit authorization.
 ```
 
+## Main/origin synchronization
+
+- Before integrating a release branch into local `main`, run `python tools/check_main_sync.py`. The command explicitly refreshes `refs/remotes/origin/main`; `git fetch origin main` alone updates `FETCH_HEAD` and must not be used as evidence that the tracking ref is current.
+- The preflight stops if local `main` is behind `origin/main`. Review and integrate remote commits before continuing. Preserve local-only work; do not reset or force-update `main` to make the counts appear clean.
+- After a separately authorized push, run `python tools/check_main_sync.py --require-equal`. Report local-ahead commits when a push is not authorized; do not describe `main` and `origin/main` as synchronized.
+- Re-run the preflight after merge and before release closeout. Record the fetched remote SHA and ahead/behind counts.
+
 ## GitHub checks and review
 
 - For both repositories, automatically triggered GitHub CI and Codex review are mandatory when their results can be processed automatically. Review the exact pushed commit, wait for the applicable results, assess findings, fix actionable in-scope issues, run focused local checks and repeat the authorized push and review cycle until required CI passes and actionable review findings are resolved or documented. Codex comments do not constitute a required approval. Record decisions and evidence for findings that do not require a change.

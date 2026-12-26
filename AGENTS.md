@@ -23,6 +23,8 @@ Implement and test portable behavior in FlipForge first, then synchronize the OP
 
 Run the local validation commands above. When both checkouts are available, compare their schemas with python tools/compare_schema.py schemas/openphotobook.schema.json <flipforge-root>/backend/app/schemas/openphotobook.schema.json. The private FF CI checks the reviewed public OPB reference and reports upstream drift. Do not grant the public repository access to private FF code or credentials. Report actual results and unavailable checks.
 
+Before integrating any release branch into local `main`, run `python tools/check_main_sync.py`. It refreshes the `origin/main` tracking ref and stops if local `main` is behind. After an authorized push, run it with `--require-equal` to verify exact synchronization. Never treat `FETCH_HEAD` alone as a refreshed `origin/main`.
+
 ## GitHub review workflow
 
 For GitHub CI and Codex review, follow [the release check and review rules](docs/WORK_ORDER_SPEC.md#github-checks-and-review). Automatically triggered checks with automatically processable feedback are mandatory; other reviews are advisory. Preserve required local gates and authorization boundaries.
