@@ -3,7 +3,7 @@
     "name": "FlipForge",
     "homepage": "https://www.flipforge.de",
     "role": "Reference implementation",
-    "spec_version": "0.6.0-draft",
+    "spec_version": "0.6.2-draft",
     "evidence": "spec/interoperability.md"
   }
 ]

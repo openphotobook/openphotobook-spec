@@ -53,7 +53,7 @@ The current draft is evolving. Compatibility claims apply to the versions and fi
 
 | Application | Role | Specification | Homepage |
 |---|---|---|---|
-| FlipForge | Reference implementation | 0.6.0-draft | [flipforge.de](https://www.flipforge.de) |
+| FlipForge | Reference implementation | 0.6.2-draft | [flipforge.de](https://www.flipforge.de) |
 
 The maintained [application directory](applications.json) contains the same information for the specification site. Add applications with evidence of their supported version and capabilities.
 
