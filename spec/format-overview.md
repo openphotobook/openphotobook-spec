@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.6.0-draft`)
+# OpenPhotobook Format Overview (`v0.6.2-draft`)
 
 ## 1. Purpose & Scope
 
@@ -63,6 +63,8 @@ layers contain the resulting geometry.
 | `book` | No | Portable book identity and metadata such as stable ID, reading direction, page numbering, book audio, reusable `design_style` tokens, and an optional printed `spine_panorama`. `title` remains the root title. |
 | `print_profile` | No | Page dimensions and binding profile used by the authoring application; distinct from the optional print-shop `prepress_profile`. |
 | `assets` | No | Portable inventory of included media with package-relative paths and reusable metadata, including optional audio duration/RMS/peak measurements and level status. |
+
+Asset `media_kind` accepts `photo`, `video`, `audio`, `pdf`, `stl` and `other`. PDF and STL identify document and 3D model assets respectively. Older FlipForge exports used `other` for these files; FlipForge restores their kind from the filename extension on import. Older readers may reject the new values. The format does not define a general downgrade procedure.
 
 Each `assets[].id` is a book-scoped reference key used by layer `asset_id` fields. It identifies that asset only within the manifest; readers must not interpret it as an account, owner or globally identifying user ID. Preserve the ID and all references during a round trip.
 | `flipbook` | No | Optional interactive web/offline flipbook settings (`enabled`, `allow_download`, `allow_print`). |
@@ -163,3 +165,15 @@ without a network request. This descriptive rights statement is separate
 from access-control permissions.
 
 The current URL policy requires a hostname containing a dot. Single-label hosts and IPv6 literals without a dot are rejected. URLs must use HTTP(S) without credentials.
+
+### Automation protection
+
+A spread or layer may contain the optional boolean `automation_protected`.
+The default when absent is false. A protected spread protects all its layers,
+regardless of their individual values. Layer protection covers the layer's
+content, geometry and appearance. Applications should require an explicit user
+action to change protection and prevent automated replacement or deletion of
+protected content. Deliberate manual editing may remain available. The existing
+`locked` field retains its separate manual editing meaning. These fields carry
+no personal data or recognition metadata. Readers that ignore the optional
+field cannot enforce this protection and should disclose the limitation.

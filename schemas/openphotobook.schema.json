@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.6/openphotobook.schema.json",
   "title": "OpenPhotobook Project Manifest",
-  "description": "OpenPhotobook v0.6.0-draft core schema aligned with the FlipForge reference implementation.",
+  "description": "OpenPhotobook v0.6.2-draft core schema aligned with the FlipForge reference implementation.",
   "type": "object",
   "required": [
     "spec",
@@ -824,6 +824,8 @@
             "photo",
             "video",
             "audio",
+            "pdf",
+            "stl",
             "other"
           ],
           "default": "photo"
@@ -974,6 +976,10 @@
           "minimum": 0,
           "maximum": 1,
           "default": 1.0
+        },
+        "automation_protected": {
+          "type": "boolean",
+          "default": false
         },
         "locked": {
           "type": "boolean",
@@ -1286,6 +1292,10 @@
         },
         "name": {
           "type": "string"
+        },
+        "automation_protected": {
+          "type": "boolean",
+          "default": false
         },
         "is_cover": {
           "type": "boolean",

@@ -22,3 +22,11 @@ Codex and Antigravity use this shared guidance. FlipForge leads portable behavio
 Implement and test portable behavior in FlipForge first, then synchronize the OPB schema, specification, examples, validator and changelog as applicable. Record mappings and loss. Keep app-specific runtime state private.
 
 Run the local validation commands above. When both checkouts are available, compare their schemas with python tools/compare_schema.py schemas/openphotobook.schema.json <flipforge-root>/backend/app/schemas/openphotobook.schema.json. The private FF CI checks the reviewed public OPB reference and reports upstream drift. Do not grant the public repository access to private FF code or credentials. Report actual results and unavailable checks.
+
+## GitHub review workflow
+
+For GitHub CI and Codex review, follow [the release check and review rules](docs/WORK_ORDER_SPEC.md#github-checks-and-review). Automatically triggered checks with automatically processable feedback are mandatory; other reviews are advisory. Preserve required local gates and authorization boundaries.
+
+## Documentation commits
+
+Include task-owned roadmap and release documentation in local commits. Follow [Documentation commits](docs/WORK_ORDER_SPEC.md#documentation-commits) to preserve unrelated changes and verify the final Git status.

@@ -9,6 +9,13 @@ This guidance applies to FlipForge and OpenPhotobook release work orders. The cu
 - Maintain a release index that points to active and completed packs and records their actual status. A reported implementation or completed plan is not evidence that the pack's checks passed. Do not mark the release complete while required pack or release checks remain open.
 - When every other pack acceptance criterion and required check has passed, move only that completed pack to `.done/<release>/Pack-N.md` beside its release plan, preserving the full order and relevant evidence. Extract a single pack from a multi-pack file without moving unfinished packs. Update the release index and affected links; include the move and index updates in the local pack commit. Complete the archive move and final Git report as closeout steps. Failed or unrun required checks leave the pack active. Never overwrite an existing archive record; preserve historical archives and traceability.
 
+## Documentation commits
+
+- Include release-owned roadmap files, pack archives, indexes, open checks, changelog and release evidence in the same local commit as the work they describe. For standalone planning or release documentation tasks, create a scoped local documentation commit when the requested work is complete. Do not leave these files for a later cleanup.
+- At task start, record the working tree and index state. Before committing, inspect staged, unstaged and untracked changes, including renames and deletions. Stage only changes owned by the task, using explicit paths or selected hunks. Preserve unrelated changes and existing staged content.
+- Verify the staged scope and run `git diff --check` and `git diff --cached --check`. Commit the task-owned changes after the applicable checks pass, then report the commit and remaining status. If ownership cannot be separated safely, leave the affected changes untouched and report the paths.
+- This local commit procedure applies to both repositories. It does not authorize merges, tags or pushes.
+
 ## Work-order authoring
 
 - Write in English, with no introductory text, explicit reference to this format, `AGENTS.md` or internal documentation. Title each order `Work Order: Release v0.X.Y — Pack N (<Pack Title>)`. Use the actual target project version and branch; Context contains only branch and relevant hard boundaries.
@@ -46,6 +53,18 @@ This guidance applies to FlipForge and OpenPhotobook release work orders. The cu
 - [ ] The Token & Code Efficiency Summary provides concrete evidence and actual check results.
 - [ ] Once all other DoD items pass, move this completed pack to `.done/<release>/Pack-N.md`, update the release index and links, and create the local pack commit including that move. Report its identifier and `git status -s`; preserve and exclude unrelated pre-existing changes. Do not push without explicit authorization.
 ```
+
+## GitHub checks and review
+
+- For both repositories, automatically triggered GitHub CI and Codex review are mandatory when their results can be processed automatically. Review the exact pushed commit, wait for the applicable results, assess findings, fix actionable in-scope issues, run focused local checks and repeat the authorized push and review cycle until required CI passes and actionable review findings are resolved or documented. Codex comments do not constitute a required approval. Record decisions and evidence for findings that do not require a change.
+- Checks or reviews that require manual invocation or whose feedback cannot be processed automatically are advisory. Record their availability and outstanding findings. Existing required local gates and GitHub-enforced status checks still apply. A failed or pending required check prevents completion.
+- Release closeout must record the check and review disposition for the integrated commit, including pending or advisory checks.
+- Pushes and merges still require authorization. If a further push is outside the authorization, or an actionable finding needs a decision outside scope, report the blocker and keep the affected step open. Verify the integrated commit after merge when its checks run automatically.
+
+## Publication and production verification
+
+- For specification releases, verify the site build and published version history. Deploy GitHub Pages only with explicit authorization using the reviewed `main` workflow. Verify the live URLs and record the deployed commit and rollback revision. Record deferred publication as pending.
+- OpenPhotobook does not deploy FlipForge Cloudflare resources. Apply FlipForge deployment checks in its own repository.
 
 ## Repository-specific gates
 
