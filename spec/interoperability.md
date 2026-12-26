@@ -26,3 +26,17 @@ both repositories. The local profile rejects unsafe content and unresolved
 references. Legacy plain text remains plain text when no document is supplied.
 Converting fractional geometry to integer Media Fragments can lose precision.
 Public review and independent implementation verification remain pending.
+
+## v0.6.2-draft
+
+This candidate adds PDF and STL media kinds, optional automation protection,
+and a bounded crop contract with symmetric cover geometry. Older readers may
+reject new media kinds or ignore protection. The stricter crop schema rejects
+previously unconstrained values. Manual editing remains possible.
+
+The local FlipForge reference candidate was checked against this schema.
+The parsed schemas match. Reference tests cover PDF/STL package round trips,
+crop values and geometry, and preservation of spread and layer protection.
+Protected spreads inherit protection for all layers. Readers that ignore the
+optional protection fields cannot enforce them. The tested mapping does not
+establish compatibility with independent readers.
