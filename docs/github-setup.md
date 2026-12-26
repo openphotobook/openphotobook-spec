@@ -35,3 +35,17 @@ Public images live under `assets/brand/`, `assets/social/` and `assets/website/`
 The Pages workflow builds a preview by default. The repository Pages source is configured as GitHub Actions. Protect the `github-pages` environment and run the workflow on `main` with `publish` enabled after reviewing the artifact. Verify access policy first. The workflow never changes visibility.
 
 The generated site contains only the allowlisted specification artifacts. `published-versions.json` lists the published version tags to retain. The Pages workflow fetches full history and builds older versions from their tagged source files. Tags must be ancestors of the checked-out revision and their README version must match the tag. The current version is built from the reviewed checkout. Before publishing a new draft, create its reviewed tag, add it to the list, and verify both old and new URLs in the preview. Use `python tools/build_site.py --output site-preview --include-history` with a full Git checkout for a local preview. Roll back by redeploying the previous reviewed revision and verify the public URLs.
+
+## Workflow security and quality
+
+The `workflow-security` workflow audits GitHub Actions with zizmor on pull requests, pushes to main and weekly. Findings appear in the job log and annotations. The action runs without an Advanced Security upload.
+
+The OpenSSF Scorecard workflow runs on main pushes, branch protection changes and weekly. It publishes the public repository's security score to the Scorecard API and uploads SARIF to GitHub code scanning. Review findings in Security and quality. Scorecard runs on the default branch.
+
+### SonarQube Cloud setup
+
+The SonarQube workflow is inactive until the GitHub organization is bound to SonarQube Cloud. An organization owner must sign in to [SonarQube Cloud](https://sonarcloud.io/login), install the SonarQube Cloud GitHub App for `openphotobook/openphotobook-spec` only and import the project. Disable automatic analysis when using the CI-based analysis below.
+
+Set the repository Actions variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` to the values shown by SonarQube Cloud. Add the analysis token as the Actions secret `SONAR_TOKEN`, then set the variable `SONAR_ENABLED` to `true`. Keep the token out of Git and chat. The workflow collects Python coverage and waits for the quality gate. Fork pull requests skip the credentialed analysis; the normal validation and zizmor checks still run.
+
+After a successful run, review the SonarQube quality gate and consider adding its check to the main ruleset. Enable required checks only after observing their actual names and availability on pull requests.
