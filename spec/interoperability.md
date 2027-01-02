@@ -40,3 +40,7 @@ crop values and geometry, and preservation of spread and layer protection.
 Protected spreads inherit protection for all layers. Readers that ignore the
 optional protection fields cannot enforce them. The tested mapping does not
 establish compatibility with independent readers.
+
+## v0.6.3-draft
+
+This draft adds portable font references at the manifest root and optional weight, style and fallback-family metadata on text layers. The font asset record includes a package-relative font path, SHA-256 digest, family, weight and licence-file path. Applications must apply their own font and licence checks; older readers may ignore or reject these fields. The release claim is limited to the published schema and its validators. The historical example books are not used as v0.6.3 import or round-trip evidence.
