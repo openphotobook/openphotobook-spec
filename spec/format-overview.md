@@ -1,4 +1,4 @@
-# OpenPhotobook Format Overview (`v0.6.2-draft`)
+# OpenPhotobook Format Overview (`v0.6.3-draft`)
 
 ## 1. Purpose & Scope
 
@@ -51,7 +51,7 @@ layers contain the resulting geometry.
 | Field | Required | Description |
 | :--- | :--- | :--- |
 | `spec` | Yes | Constant identifier `"openphotobook"`. |
-| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.6.2-draft"`). |
+| `spec_version` | Yes | Semantic version of the specification (e.g., `"0.6.3-draft"`). |
 | `min_compatible_spec_version` | No | Lowest reader `spec_version` able to safely read this manifest. |
 | `title` | Yes | Human-readable title of the book or publication. |
 | `unit` | No | Measurement unit (`"mm"`, `"px"`, `"pct"`), defaults to `"mm"`. |
@@ -63,6 +63,7 @@ layers contain the resulting geometry.
 | `book` | No | Portable book identity and metadata such as stable ID, reading direction, page numbering, book audio, reusable `design_style` tokens, and an optional printed `spine_panorama`. `title` remains the root title. |
 | `print_profile` | No | Page dimensions and binding profile used by the authoring application; distinct from the optional print-shop `prepress_profile`. |
 | `assets` | No | Portable inventory of included media with package-relative paths and reusable metadata, including optional audio duration/RMS/peak measurements and level status. |
+| `fonts` | No | Optional font assets with package-relative font and licence paths, a SHA-256 digest, family, weight, style and attribution metadata. |
 
 Asset `media_kind` accepts `photo`, `video`, `audio`, `pdf`, `stl` and `other`. PDF and STL identify document and 3D model assets respectively. Older FlipForge exports used `other` for these files; FlipForge restores their kind from the filename extension on import. Older readers may reject the new values. The format does not define a general downgrade procedure.
 
@@ -86,6 +87,10 @@ Supported core layer types:
 - `shape` — Vector shape primitive (`rect`, `circle`, `line`, `polygon`) with optional `pattern_overlay` and `frame`.
 - `audio` / `video` — Multimedia clip referenced via stable `asset_id` from the root `assets` inventory for interactive flipbooks (with optional static poster frame for print).
 - `hotspot` — Interactive region (`url`, `page_target`, `lightbox`, `media_trigger`) with optional percentage bounds.
+
+### Portable font references
+
+`fonts` identifies font files included in a package. Each record carries a relative `path`, SHA-256 digest, family, weight and licence file reference; optional metadata can identify the font version, style, reserved font name and copyright notice. Text layers may declare `font_weight`, `font_style` and `fallback_font_family`. Font installation and licence acceptance remain application responsibilities. Older readers may ignore or reject these fields; the format does not promise font installation across applications.
 
 ## 6. Book Rights, Integrity & Data Isolation
 
