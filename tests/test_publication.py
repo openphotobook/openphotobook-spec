@@ -28,6 +28,8 @@ class PublicationTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         version = re.search(r"Current draft:\*\* `([^`]+)`", readme).group(1).removeprefix("v")
         self.assertRegex(version, schema["properties"]["spec_version"]["pattern"])
+        published_versions = json.loads((ROOT / "published-versions.json").read_text(encoding="utf-8"))
+        self.assertIn(f"v{version}", published_versions)
         for app in json.loads((ROOT / "applications.json").read_text(encoding="utf-8")):
             # Applications may support an earlier specification draft.
             self.assertRegex(app["spec_version"], schema["properties"]["spec_version"]["pattern"])
