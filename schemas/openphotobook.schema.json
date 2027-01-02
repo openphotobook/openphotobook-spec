@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/openphotobook/openphotobook-spec/schemas/v0.6/openphotobook.schema.json",
   "title": "OpenPhotobook Project Manifest",
-  "description": "OpenPhotobook v0.6.2-draft core schema aligned with the FlipForge reference implementation.",
+  "description": "OpenPhotobook v0.6.3-draft core schema aligned with the FlipForge reference implementation.",
   "type": "object",
   "required": [
     "spec",
@@ -260,6 +260,13 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "fonts": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/fontAsset"
       }
     },
     "flipbook": {
@@ -1211,6 +1218,24 @@
         "font_family": {
           "type": "string"
         },
+        "font_weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "font_style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "fallback_font_family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "font_size": {
           "type": "number",
           "exclusiveMinimum": 0
@@ -1420,6 +1445,98 @@
         "source_url": {
           "type": "string",
           "format": "uri"
+        }
+      }
+    },
+    "fontAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "family",
+        "weight",
+        "license_id",
+        "license_file"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            }
+          ]
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ],
+          "default": "normal"
+        },
+        "license_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "license_file": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "reserved_font_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "copyright_notice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },

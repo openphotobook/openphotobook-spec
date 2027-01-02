@@ -109,18 +109,31 @@ def validate_manifest(data: Any) -> list[str]:
         from .portable_semantics import validate_portable
     else:
         from portable_semantics import validate_portable
-    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft") and isinstance(data.get("spreads"), list):
+    if data.get("spec_version") in ("0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft", "0.6.3-draft") and isinstance(data.get("spreads"), list):
         errors.extend(validate_portable(data))
-    if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft"}:
+    if data.get("spec_version") not in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft", "0.6.3-draft"}:
         errors.append("Unsupported specification version.")
     if data.get("spec") != "openphotobook":
         errors.append("Field 'spec' must equal 'openphotobook'.")
 
-    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft"}:
+    if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft", "0.6.3-draft"}:
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             errors.append("Field 'title' must be a non-empty string.")
         if "book" in data and (not isinstance(data["book"], dict) or not isinstance(data["book"].get("id"), str)):
             errors.append("Field 'book.id' must be a string when book metadata is present.")
+        fonts = data.get("fonts")
+        if fonts is not None:
+            if not isinstance(fonts, list):
+                errors.append("Field 'fonts' must be an array.")
+            else:
+                for fidx, font in enumerate(fonts):
+                    if not isinstance(font, dict):
+                        errors.append(f"fonts[{fidx}] must be an object.")
+                        continue
+                    for pkey in ("path", "license_file"):
+                        pval = font.get(pkey)
+                        if not isinstance(pval, str) or not is_portable_relative_path(pval):
+                            errors.append(f"fonts[{fidx}].{pkey} must be a portable relative POSIX path.")
 
     rights = data.get("rights")
     if rights is not None and not isinstance(rights, dict):
@@ -187,7 +200,7 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(spread, dict):
             errors.append(f"{prefix} must be an object.")
             continue
-        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft"}:
+        if data.get("spec_version") in {"0.5.0-draft", "0.5.1-draft", "0.6.0-draft", "0.6.2-draft", "0.6.3-draft"}:
             editor_controls = {"auto_layout_enabled", "auto_layout_mode", "auto_layout_gap_mm", "auto_layout_margin_mm"}
             present = sorted(editor_controls & set(spread))
             if present:
