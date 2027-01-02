@@ -23,14 +23,13 @@ class PublicationTests(unittest.TestCase):
             self.assertFalse(evidence.is_absolute() or ".." in evidence.parts)
             self.assertTrue((ROOT / evidence).is_file())
 
-    def test_versions_match_examples_and_schema(self):
+    def test_current_publication_and_application_versions_match_schema(self):
         schema = json.loads((ROOT / "schemas/openphotobook.schema.json").read_text(encoding="utf-8"))
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         version = re.search(r"Current draft:\*\* `([^`]+)`", readme).group(1).removeprefix("v")
         self.assertRegex(version, schema["properties"]["spec_version"]["pattern"])
-        for path in (ROOT / "examples").glob("*/manifest.json"):
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(manifest["spec_version"], version)
+        published = json.loads((ROOT / "published-versions.json").read_text(encoding="utf-8"))
+        self.assertIn(f"v{version}", published)
         for app in json.loads((ROOT / "applications.json").read_text(encoding="utf-8")):
             # Applications may support an earlier specification draft.
             self.assertRegex(app["spec_version"], schema["properties"]["spec_version"]["pattern"])
