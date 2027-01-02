@@ -2,6 +2,15 @@
 
 All notable changes to the OpenPhotobook specification, JSON schema, sample packages, and reference tooling are documented in this file.
 
+## [0.6.3-draft]
+
+### Added
+- Portable font asset references with package-relative font and licence paths, SHA-256 integrity, family, weight, style and attribution metadata.
+- Optional text-layer font weight, font style and fallback family fields.
+
+### Changed
+- Font references are part of the portable manifest contract; applications remain responsible for validating and installing font files under their own licensing rules.
+
 ## [0.6.2-draft]
 
 ### Added
